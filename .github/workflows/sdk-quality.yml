@@ -38,7 +38,7 @@ jobs:
     outputs:
       handed_off: ${{ steps.handoff.outputs.handed_off }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # The initial run and every check job use the immutable event SHA. A
           # dispatched repair run pins the exact commit that was just pushed.
@@ -54,7 +54,7 @@ jobs:
             exit 1
           fi
           test "$(git rev-parse HEAD)" = "$OCTRI_FIX_SHA"
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -120,7 +120,7 @@ jobs:
     needs: format
     if: ${{ always() && needs.format.outputs.handed_off != 'true' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # The initial run and every check job use the immutable event SHA. A
           # dispatched repair run pins the exact commit that was just pushed.
@@ -136,7 +136,7 @@ jobs:
             exit 1
           fi
           test "$(git rev-parse HEAD)" = "$OCTRI_FIX_SHA"
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -152,7 +152,7 @@ jobs:
     needs: format
     if: ${{ always() && needs.format.outputs.handed_off != 'true' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # The initial run and every check job use the immutable event SHA. A
           # dispatched repair run pins the exact commit that was just pushed.
@@ -168,7 +168,7 @@ jobs:
             exit 1
           fi
           test "$(git rev-parse HEAD)" = "$OCTRI_FIX_SHA"
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -184,7 +184,7 @@ jobs:
     needs: format
     if: ${{ always() && needs.format.outputs.handed_off != 'true' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # The initial run and every check job use the immutable event SHA. A
           # dispatched repair run pins the exact commit that was just pushed.
@@ -200,7 +200,7 @@ jobs:
             exit 1
           fi
           test "$(git rev-parse HEAD)" = "$OCTRI_FIX_SHA"
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -216,7 +216,7 @@ jobs:
     needs: format
     if: ${{ always() && needs.format.outputs.handed_off != 'true' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # The initial run and every check job use the immutable event SHA. A
           # dispatched repair run pins the exact commit that was just pushed.
@@ -232,7 +232,7 @@ jobs:
             exit 1
           fi
           test "$(git rev-parse HEAD)" = "$OCTRI_FIX_SHA"
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
