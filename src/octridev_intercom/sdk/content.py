@@ -10,6 +10,10 @@ from ..methods.content import (
     bulk_content_actions_raw_sync,
     bulk_content_actions_sync,
     search_content,
+    search_content_pages,
+    search_content_pages_sync,
+    search_content_paginated,
+    search_content_paginated_sync,
     search_content_raw,
     search_content_raw_sync,
     search_content_sync,
@@ -24,6 +28,8 @@ class _ContentNamespaceWithRawResponse(SdkNamespace):
 class _ContentNamespace(SdkNamespace):
     bulk_actions = bulk_content_actions_sync
     search = search_content_sync
+    search_paginated = search_content_paginated_sync
+    search_pages = search_content_pages_sync
 
     def __init__(self, config: ClientConfig) -> None:
         super().__init__(config)
@@ -38,6 +44,8 @@ class _AsyncContentNamespaceWithRawResponse(SdkNamespace):
 class _AsyncContentNamespace(SdkNamespace):
     bulk_actions = bulk_content_actions
     search = search_content
+    search_paginated = search_content_paginated
+    search_pages = search_content_pages
 
     def __init__(self, config: ClientConfig) -> None:
         super().__init__(config)

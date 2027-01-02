@@ -1064,6 +1064,7 @@
         "example": 50
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -4173,6 +4174,7 @@
         "example": "desc"
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -6193,6 +6195,7 @@
         "example": 1
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -8701,6 +8704,7 @@
         "example": 1677861493
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -11266,6 +11270,7 @@
         "example": 25
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -18259,6 +18264,7 @@
         "example": "en"
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -26793,6 +26799,7 @@
         "example": 20
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -27099,6 +27106,7 @@
         "example": 20
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -30148,6 +30156,7 @@
         "example": 50
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -30524,6 +30533,7 @@
         "example": 15
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -32422,6 +32432,7 @@
         "example": 1
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -33818,6 +33829,7 @@
         "example": 25
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {
@@ -34498,6 +34510,7 @@
         "example": 30
       }
     ],
+    "pageCounter": "page",
     "literalQuery": [],
     "headerParameters": [
       {

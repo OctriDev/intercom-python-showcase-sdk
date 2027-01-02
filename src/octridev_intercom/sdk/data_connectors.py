@@ -14,14 +14,26 @@ from ..methods.data_connectors import (
     delete_data_connector_raw_sync,
     delete_data_connector_sync,
     list_data_connector_execution_results,
+    list_data_connector_execution_results_pages,
+    list_data_connector_execution_results_pages_sync,
+    list_data_connector_execution_results_paginated,
+    list_data_connector_execution_results_paginated_sync,
     list_data_connector_execution_results_raw,
     list_data_connector_execution_results_raw_sync,
     list_data_connector_execution_results_sync,
     list_data_connector_versions,
+    list_data_connector_versions_pages,
+    list_data_connector_versions_pages_sync,
+    list_data_connector_versions_paginated,
+    list_data_connector_versions_paginated_sync,
     list_data_connector_versions_raw,
     list_data_connector_versions_raw_sync,
     list_data_connector_versions_sync,
     list_data_connectors,
+    list_data_connectors_pages,
+    list_data_connectors_pages_sync,
+    list_data_connectors_paginated,
+    list_data_connectors_paginated_sync,
     list_data_connectors_raw,
     list_data_connectors_raw_sync,
     list_data_connectors_sync,
@@ -63,13 +75,19 @@ class _DataConnectorsNamespaceWithRawResponse(SdkNamespace):
 
 class _DataConnectorsNamespace(SdkNamespace):
     list = list_data_connectors_sync
+    list_paginated = list_data_connectors_paginated_sync
+    list_pages = list_data_connectors_pages_sync
     create = create_data_connector_sync
     retrieve = retrieve_data_connector_sync
     delete = delete_data_connector_sync
     update = update_data_connector_sync
     list_execution_results = list_data_connector_execution_results_sync
+    list_execution_results_paginated = list_data_connector_execution_results_paginated_sync
+    list_execution_results_pages = list_data_connector_execution_results_pages_sync
     show_execution_result = show_data_connector_execution_result_sync
     list_versions = list_data_connector_versions_sync
+    list_versions_paginated = list_data_connector_versions_paginated_sync
+    list_versions_pages = list_data_connector_versions_pages_sync
     retrieve_version = retrieve_data_connector_version_sync
     update_version = update_data_connector_version_sync
 
@@ -93,13 +111,19 @@ class _AsyncDataConnectorsNamespaceWithRawResponse(SdkNamespace):
 
 class _AsyncDataConnectorsNamespace(SdkNamespace):
     list = list_data_connectors
+    list_paginated = list_data_connectors_paginated
+    list_pages = list_data_connectors_pages
     create = create_data_connector
     retrieve = retrieve_data_connector
     delete = delete_data_connector
     update = update_data_connector
     list_execution_results = list_data_connector_execution_results
+    list_execution_results_paginated = list_data_connector_execution_results_paginated
+    list_execution_results_pages = list_data_connector_execution_results_pages
     show_execution_result = show_data_connector_execution_result
     list_versions = list_data_connector_versions
+    list_versions_paginated = list_data_connector_versions_paginated
+    list_versions_pages = list_data_connector_versions_pages
     retrieve_version = retrieve_data_connector_version
     update_version = update_data_connector_version
 

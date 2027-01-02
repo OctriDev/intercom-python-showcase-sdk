@@ -9,6 +9,9 @@ Homepage = "https://github.com/OctriDev/intercom-python-showcase-sdk"
 Repository = "https://github.com/OctriDev/intercom-python-showcase-sdk"
 Issues = "https://github.com/OctriDev/intercom-python-showcase-sdk/issues"
 
+[project.scripts]
+"octridev-intercom-cli" = "octridev_intercom.cli:main"
+
 [project.optional-dependencies]
 dev = ["ruff>=0.16.0", "mypy>=1.19.0", "pytest>=9.0.0", "pytest-asyncio>=1.3.0", "typing-extensions>=4.0"]
 

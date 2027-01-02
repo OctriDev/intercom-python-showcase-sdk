@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,6 +11,7 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     encode_path_segment,
     sdk_request,
     sdk_request_sync,
@@ -18,7 +20,13 @@ from octridev_intercom.client import (
     serialize_query,
 )
 from octridev_intercom.errors import SdkRawResponse
-from octridev_intercom.types import ApiError, ArticleVersion, ArticleVersionList, IntercomVersion
+from octridev_intercom.types import (
+    ApiError,
+    ArticleVersion,
+    ArticleVersionList,
+    ArticleVersionSummary,
+    IntercomVersion,
+)
 
 ListArticleVersionsError: TypeAlias = ApiError
 
@@ -94,12 +102,7 @@ async def list_article_versions_raw(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, ArticleVersionList), response.data
-        ),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, ArticleVersionList))
 
 
 def list_article_versions_sync(
@@ -171,12 +174,180 @@ def list_article_versions_raw_sync(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, ArticleVersionList), response.data
-        ),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, ArticleVersionList))
+
+
+async def list_article_versions_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    article_id: int,
+    page: int | None = None,
+    per_page: int | None = None,
+    locale: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[ArticleVersionSummary]:
+    """Lists version history for an article as paginated metadata, with the newest versions
+    first. Use `locale` to filter the history to a workspace locale, and `page` and
+    `per_page` to navigate the results. Retrieve an individual version to access its
+    full content.
+
+    Fetch the version history of an article by making a GET request to
+    `https://api.intercom.io/articles/<article_id>/versions`. Versions are returned
+    newest-first as a paginated list of metadata. Use `GET
+    /articles/{article_id}/versions/{id}` to retrieve a single version with its full
+    content. Requires the `read_articles_scope` OAuth scope.
+
+    Args:
+        article_id: The unique identifier for the article whose versions you are listing.
+        page: The page of results to fetch. Defaults to the first page.
+        per_page: The number of results to return per page.
+        locale: Filter versions to a specific locale. Use the locale identifier (for example
+            `en`, `fr`). If the locale is not configured for the workspace, a `400` is returned.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_article_versions(
+            _client_config,
+            article_id,
+            _page_number,
+            per_page,
+            locale,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ArticleVersionSummary] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+async def list_article_versions_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    article_id: int,
+    page: int | None = None,
+    per_page: int | None = None,
+    locale: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[ArticleVersionList, ArticleVersionSummary]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_article_versions(
+            _client_config,
+            article_id,
+            _page_number,
+            per_page,
+            locale,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ArticleVersionSummary] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
+
+
+def list_article_versions_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    article_id: int,
+    page: int | None = None,
+    per_page: int | None = None,
+    locale: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[ArticleVersionSummary]:
+    """Lists version history for an article as paginated metadata, with the newest versions
+    first. Use `locale` to filter the history to a workspace locale, and `page` and
+    `per_page` to navigate the results. Retrieve an individual version to access its
+    full content.
+
+    Fetch the version history of an article by making a GET request to
+    `https://api.intercom.io/articles/<article_id>/versions`. Versions are returned
+    newest-first as a paginated list of metadata. Use `GET
+    /articles/{article_id}/versions/{id}` to retrieve a single version with its full
+    content. Requires the `read_articles_scope` OAuth scope.
+
+    Args:
+        article_id: The unique identifier for the article whose versions you are listing.
+        page: The page of results to fetch. Defaults to the first page.
+        per_page: The number of results to return per page.
+        locale: Filter versions to a specific locale. Use the locale identifier (for example
+            `en`, `fr`). If the locale is not configured for the workspace, a `400` is returned.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_article_versions_sync(
+            _client_config,
+            article_id,
+            _page_number,
+            per_page,
+            locale,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ArticleVersionSummary] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        yield from _items
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+def list_article_versions_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    article_id: int,
+    page: int | None = None,
+    per_page: int | None = None,
+    locale: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[ArticleVersionList, ArticleVersionSummary]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_article_versions_sync(
+            _client_config,
+            article_id,
+            _page_number,
+            per_page,
+            locale,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ArticleVersionSummary] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
 
 
 RetrieveArticleVersionError: TypeAlias = ApiError
@@ -313,6 +484,10 @@ __all__ = [
     "ListArticleVersionsError",
     "RetrieveArticleVersionError",
     "list_article_versions",
+    "list_article_versions_pages",
+    "list_article_versions_pages_sync",
+    "list_article_versions_paginated",
+    "list_article_versions_paginated_sync",
     "list_article_versions_raw",
     "list_article_versions_raw_sync",
     "list_article_versions_sync",

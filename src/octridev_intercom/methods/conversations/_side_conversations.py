@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,15 +11,20 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     encode_path_segment,
     sdk_request,
     sdk_request_sync,
-    sdk_resource,
     serialize_headers,
     serialize_query,
 )
 from octridev_intercom.errors import SdkRawResponse
-from octridev_intercom.types import ApiError, IntercomVersion, SideConversationList
+from octridev_intercom.types import (
+    ApiError,
+    IntercomVersion,
+    SideConversationList,
+    SideConversationSummary,
+)
 from octridev_intercom.validation import validate_range
 
 ListSideConversationsError: TypeAlias = ApiError
@@ -83,10 +89,7 @@ async def list_side_conversations_raw(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, SideConversationList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, SideConversationList)
     )
 
 
@@ -147,16 +150,182 @@ def list_side_conversations_raw_sync(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, SideConversationList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, SideConversationList)
     )
+
+
+async def list_side_conversations_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SideConversationSummary]:
+    """Lists the internal side conversations created by teammates within a conversation,
+    including their conversation parts. Use `page` and `per_page` to paginate the
+    results. Your access token must include the `read_conversations` OAuth scope.
+
+    List side conversations for a given conversation. Side conversations are internal
+    threads created by teammates from within a conversation. Each side conversation
+    includes its conversation parts (messages). Results are paginated. Requires the
+    `read_conversations` OAuth scope.
+
+    Args:
+        id: The identifier for the conversation as given by Intercom.
+        page: The page number of results to return (starting from 1).
+        per_page: The number of side conversations to return per page (max 50).
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_side_conversations(
+            _client_config,
+            id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[SideConversationSummary] = (
+            _page.side_conversations if isinstance(_page.side_conversations, list) else []
+        )
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+async def list_side_conversations_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[SideConversationList, SideConversationSummary]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_side_conversations(
+            _client_config,
+            id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[SideConversationSummary] = (
+            _page.side_conversations if isinstance(_page.side_conversations, list) else []
+        )
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
+
+
+def list_side_conversations_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SideConversationSummary]:
+    """Lists the internal side conversations created by teammates within a conversation,
+    including their conversation parts. Use `page` and `per_page` to paginate the
+    results. Your access token must include the `read_conversations` OAuth scope.
+
+    List side conversations for a given conversation. Side conversations are internal
+    threads created by teammates from within a conversation. Each side conversation
+    includes its conversation parts (messages). Results are paginated. Requires the
+    `read_conversations` OAuth scope.
+
+    Args:
+        id: The identifier for the conversation as given by Intercom.
+        page: The page number of results to return (starting from 1).
+        per_page: The number of side conversations to return per page (max 50).
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_side_conversations_sync(
+            _client_config,
+            id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[SideConversationSummary] = (
+            _page.side_conversations if isinstance(_page.side_conversations, list) else []
+        )
+        if not _items:
+            break
+        yield from _items
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+def list_side_conversations_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[SideConversationList, SideConversationSummary]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_side_conversations_sync(
+            _client_config,
+            id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[SideConversationSummary] = (
+            _page.side_conversations if isinstance(_page.side_conversations, list) else []
+        )
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
 
 
 __all__ = [
     "ListSideConversationsError",
     "list_side_conversations",
+    "list_side_conversations_pages",
+    "list_side_conversations_pages_sync",
+    "list_side_conversations_paginated",
+    "list_side_conversations_paginated_sync",
     "list_side_conversations_raw",
     "list_side_conversations_raw_sync",
     "list_side_conversations_sync",

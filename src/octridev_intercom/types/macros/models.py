@@ -8,8 +8,6 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from octridev_intercom.client import SdkResource
-
 from ...dates import DateTimeOrText
 
 
@@ -111,7 +109,7 @@ class MacroListPages(BaseModel):
     """Cursor for the next page"""
 
 
-class MacroList(BaseModel, SdkResource):
+class MacroList(BaseModel):
     """A paginated list of macros (saved replies) in the workspace."""
 
     type: Literal["list"] | str | None = None

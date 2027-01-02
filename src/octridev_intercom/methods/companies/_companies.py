@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,6 +11,7 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     encode_path_segment,
     omit_none,
     sdk_request,
@@ -330,10 +332,7 @@ async def retrieve_company_raw(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(read_response(response.data, CompanyList), response.data),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, CompanyList))
 
 
 def retrieve_company_sync(
@@ -415,10 +414,198 @@ def retrieve_company_raw_sync(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(read_response(response.data, CompanyList), response.data),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, CompanyList))
+
+
+async def retrieve_company_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    name: str | None = None,
+    company_id: str | None = None,
+    tag_id: str | None = None,
+    segment_id: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[Company]:
+    """Lists companies or retrieves a company matching the supplied filters. Use
+    `company_id` or `name` to look up a single company, or use `tag_id` or `segment_id`
+    to filter the company list. Use `page` and `per_page` to paginate the results.
+
+    You can fetch a single company by passing in `company_id` or `name`.
+    `https://api.intercom.io/companies?name={name}`
+    `https://api.intercom.io/companies?company_id={company_id}` You can fetch all
+    companies and filter by `segment_id` or `tag_id` as a query parameter.
+    `https://api.intercom.io/companies?tag_id={tag_id}`
+    `https://api.intercom.io/companies?segment_id={segment_id}`
+
+    Args:
+        name: The `name` of the company to filter by.
+        company_id: The `company_id` of the company to filter by.
+        tag_id: The `tag_id` of the company to filter by.
+        segment_id: The `segment_id` of the company to filter by.
+        page: The page of results to fetch. Defaults to first page
+        per_page: How many results to display per page. Defaults to 15
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await retrieve_company(
+            _client_config,
+            name,
+            company_id,
+            tag_id,
+            segment_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Company] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+async def retrieve_company_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    name: str | None = None,
+    company_id: str | None = None,
+    tag_id: str | None = None,
+    segment_id: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[CompanyList, Company]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await retrieve_company(
+            _client_config,
+            name,
+            company_id,
+            tag_id,
+            segment_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Company] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
+
+
+def retrieve_company_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    name: str | None = None,
+    company_id: str | None = None,
+    tag_id: str | None = None,
+    segment_id: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[Company]:
+    """Lists companies or retrieves a company matching the supplied filters. Use
+    `company_id` or `name` to look up a single company, or use `tag_id` or `segment_id`
+    to filter the company list. Use `page` and `per_page` to paginate the results.
+
+    You can fetch a single company by passing in `company_id` or `name`.
+    `https://api.intercom.io/companies?name={name}`
+    `https://api.intercom.io/companies?company_id={company_id}` You can fetch all
+    companies and filter by `segment_id` or `tag_id` as a query parameter.
+    `https://api.intercom.io/companies?tag_id={tag_id}`
+    `https://api.intercom.io/companies?segment_id={segment_id}`
+
+    Args:
+        name: The `name` of the company to filter by.
+        company_id: The `company_id` of the company to filter by.
+        tag_id: The `tag_id` of the company to filter by.
+        segment_id: The `segment_id` of the company to filter by.
+        page: The page of results to fetch. Defaults to first page
+        per_page: How many results to display per page. Defaults to 15
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = retrieve_company_sync(
+            _client_config,
+            name,
+            company_id,
+            tag_id,
+            segment_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Company] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        yield from _items
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+def retrieve_company_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    name: str | None = None,
+    company_id: str | None = None,
+    tag_id: str | None = None,
+    segment_id: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[CompanyList, Company]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = retrieve_company_sync(
+            _client_config,
+            name,
+            company_id,
+            tag_id,
+            segment_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Company] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
 
 
 RetrieveCompaniesByIdError: TypeAlias = ApiError
@@ -531,6 +718,10 @@ __all__ = [
     "retrieve_companies_by_id_raw_sync",
     "retrieve_companies_by_id_sync",
     "retrieve_company",
+    "retrieve_company_pages",
+    "retrieve_company_pages_sync",
+    "retrieve_company_paginated",
+    "retrieve_company_paginated_sync",
     "retrieve_company_raw",
     "retrieve_company_raw_sync",
     "retrieve_company_sync",

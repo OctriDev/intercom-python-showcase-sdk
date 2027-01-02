@@ -22,6 +22,10 @@ from ..methods.custom_object_instances import (
     get_custom_object_instances_by_id_raw_sync,
     get_custom_object_instances_by_id_sync,
     list_custom_object_instances,
+    list_custom_object_instances_pages,
+    list_custom_object_instances_pages_sync,
+    list_custom_object_instances_paginated,
+    list_custom_object_instances_paginated_sync,
     list_custom_object_instances_raw,
     list_custom_object_instances_raw_sync,
     list_custom_object_instances_sync,
@@ -39,6 +43,8 @@ class _CustomObjectInstancesNamespaceWithRawResponse(SdkNamespace):
 class _CustomObjectInstancesNamespace(SdkNamespace):
     create = create_custom_object_instances_sync
     list = list_custom_object_instances_sync
+    list_paginated = list_custom_object_instances_paginated_sync
+    list_pages = list_custom_object_instances_pages_sync
     delete_by_id = delete_custom_object_instances_by_id_sync
     get_by_id = get_custom_object_instances_by_id_sync
     delete_by_external_id = delete_custom_object_instances_by_external_id_sync
@@ -59,6 +65,8 @@ class _AsyncCustomObjectInstancesNamespaceWithRawResponse(SdkNamespace):
 class _AsyncCustomObjectInstancesNamespace(SdkNamespace):
     create = create_custom_object_instances
     list = list_custom_object_instances
+    list_paginated = list_custom_object_instances_paginated
+    list_pages = list_custom_object_instances_pages
     delete_by_id = delete_custom_object_instances_by_id
     get_by_id = get_custom_object_instances_by_id
     delete_by_external_id = delete_custom_object_instances_by_external_id

@@ -22,6 +22,10 @@ from ..methods.calls import (
     collect_fin_voice_calls_by_conversation_id_raw_sync,
     collect_fin_voice_calls_by_conversation_id_sync,
     list_calls,
+    list_calls_pages,
+    list_calls_pages_sync,
+    list_calls_paginated,
+    list_calls_paginated_sync,
     list_calls_raw,
     list_calls_raw_sync,
     list_calls_sync,
@@ -63,6 +67,8 @@ class _CallsNamespaceWithRawResponse(SdkNamespace):
 
 class _CallsNamespace(SdkNamespace):
     list = list_calls_sync
+    list_paginated = list_calls_paginated_sync
+    list_pages = list_calls_pages_sync
     show = show_call_sync
     show_recording = show_call_recording_sync
     show_transcript = show_call_transcript_sync
@@ -93,6 +99,8 @@ class _AsyncCallsNamespaceWithRawResponse(SdkNamespace):
 
 class _AsyncCallsNamespace(SdkNamespace):
     list = list_calls
+    list_paginated = list_calls_paginated
+    list_pages = list_calls_pages
     show = show_call
     show_recording = show_call_recording
     show_transcript = show_call_transcript

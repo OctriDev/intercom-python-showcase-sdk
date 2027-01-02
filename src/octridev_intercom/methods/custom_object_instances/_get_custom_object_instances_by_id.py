@@ -17,7 +17,133 @@ from octridev_intercom.client import (
     serialize_headers,
 )
 from octridev_intercom.errors import SdkRawResponse
-from octridev_intercom.types import ApiError, CustomObjectInstanceDeleted, IntercomVersion
+from octridev_intercom.types import (
+    ApiError,
+    CustomObjectInstance,
+    CustomObjectInstanceDeleted,
+    IntercomVersion,
+)
+
+GetCustomObjectInstancesByIdError: TypeAlias = ApiError
+
+
+async def get_custom_object_instances_by_id(
+    _client_config: ClientConfig | SdkNamespace,
+    custom_object_type_identifier: str,
+    custom_object_instance_id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> CustomObjectInstance:
+    """Retrieves a custom object instance by ID. Supply the custom object type identifier
+    and an instance identifier to select the record. The instance identifier can be
+    either the Intercom-defined ID or the external ID.
+
+    Fetch a Custom Object Instance by id.
+
+    Args:
+        custom_object_type_identifier: The unique identifier of the custom object type that
+            defines the structure of the custom object instance.
+        custom_object_instance_id: The id or external_id of the custom object instance
+    """
+
+    return (
+        await get_custom_object_instances_by_id_raw(
+            _client_config,
+            custom_object_type_identifier,
+            custom_object_instance_id,
+            intercom_version,
+            request_options=request_options,
+        )
+    ).parse()
+
+
+async def get_custom_object_instances_by_id_raw(
+    _client_config: ClientConfig | SdkNamespace,
+    custom_object_type_identifier: str,
+    custom_object_instance_id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> SdkRawResponse[CustomObjectInstance]:
+    """``get_custom_object_instances_by_id`` before decoding.
+
+    ``parse()`` on the result decodes it.
+    """
+
+    _resp = await sdk_request(
+        "GET",
+        f"/custom_object_instances/{encode_path_segment(custom_object_type_identifier, 'custom_object_type_identifier')}"
+        f"/{encode_path_segment(custom_object_instance_id, 'custom_object_instance_id')}",
+        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
+        operation_id="get_custom_object_instances_by_id",
+        errors={"401": ApiError, "404": ApiError},
+        response_decoder="json",
+        request_options=request_options,
+        config=_client_config,
+    )
+    return SdkRawResponse(
+        _resp, lambda response: read_response(response.data, CustomObjectInstance)
+    )
+
+
+def get_custom_object_instances_by_id_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    custom_object_type_identifier: str,
+    custom_object_instance_id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> CustomObjectInstance:
+    """Retrieves a custom object instance by ID. Supply the custom object type identifier
+    and an instance identifier to select the record. The instance identifier can be
+    either the Intercom-defined ID or the external ID.
+
+    Fetch a Custom Object Instance by id.
+
+    Args:
+        custom_object_type_identifier: The unique identifier of the custom object type that
+            defines the structure of the custom object instance.
+        custom_object_instance_id: The id or external_id of the custom object instance
+    """
+
+    return get_custom_object_instances_by_id_raw_sync(
+        _client_config,
+        custom_object_type_identifier,
+        custom_object_instance_id,
+        intercom_version,
+        request_options=request_options,
+    ).parse()
+
+
+def get_custom_object_instances_by_id_raw_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    custom_object_type_identifier: str,
+    custom_object_instance_id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> SdkRawResponse[CustomObjectInstance]:
+    """``get_custom_object_instances_by_id_sync`` before decoding.
+
+    ``parse()`` on the result decodes it.
+    """
+
+    _resp = sdk_request_sync(
+        "GET",
+        f"/custom_object_instances/{encode_path_segment(custom_object_type_identifier, 'custom_object_type_identifier')}"
+        f"/{encode_path_segment(custom_object_instance_id, 'custom_object_instance_id')}",
+        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
+        operation_id="get_custom_object_instances_by_id",
+        errors={"401": ApiError, "404": ApiError},
+        response_decoder="json",
+        request_options=request_options,
+        config=_client_config,
+    )
+    return SdkRawResponse(
+        _resp, lambda response: read_response(response.data, CustomObjectInstance)
+    )
+
 
 DeleteCustomObjectInstancesByExternalIdError: TypeAlias = ApiError
 
@@ -148,8 +274,13 @@ def delete_custom_object_instances_by_external_id_raw_sync(
 
 __all__ = [
     "DeleteCustomObjectInstancesByExternalIdError",
+    "GetCustomObjectInstancesByIdError",
     "delete_custom_object_instances_by_external_id",
     "delete_custom_object_instances_by_external_id_raw",
     "delete_custom_object_instances_by_external_id_raw_sync",
     "delete_custom_object_instances_by_external_id_sync",
+    "get_custom_object_instances_by_id",
+    "get_custom_object_instances_by_id_raw",
+    "get_custom_object_instances_by_id_raw_sync",
+    "get_custom_object_instances_by_id_sync",
 ]

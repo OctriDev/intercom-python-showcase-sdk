@@ -301,7 +301,7 @@ class DataConnectorExecutionResultListPages(BaseModel):
     """Cursor for the next page of results."""
 
 
-class DataConnectorExecutionResultList(BaseModel, SdkResource):
+class DataConnectorExecutionResultList(BaseModel):
     """A paginated list of data connector execution results."""
 
     type: Literal["list"] | str | None = None
@@ -346,7 +346,7 @@ class DataConnectorListPages(BaseModel):
     """Cursor for the next page of results."""
 
 
-class DataConnectorList(BaseModel, SdkResource):
+class DataConnectorList(BaseModel):
     """A paginated list of data connectors."""
 
     type: Literal["list"] | str | None = None
@@ -391,7 +391,7 @@ class DataConnectorVersionListPages(BaseModel):
     """Cursor for the next page of results."""
 
 
-class DataConnectorVersionList(BaseModel, SdkResource):
+class DataConnectorVersionList(BaseModel):
     """A paginated list of data connector versions, newest first."""
 
     type: Literal["list"] | str | None = None

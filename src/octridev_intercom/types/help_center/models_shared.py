@@ -170,7 +170,7 @@ class HelpCenterRedirect(BaseModel, SdkResource):
     """
 
 
-class HelpCenterRedirectList(BaseModel, SdkResource):
+class HelpCenterRedirectList(BaseModel):
     """This will return a list of redirects for the help center."""
 
     type: Literal["list"] | str | None = None

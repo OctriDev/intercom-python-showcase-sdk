@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import Literal, TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,6 +11,7 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     encode_path_segment,
     sdk_request,
     sdk_request_sync,
@@ -20,7 +22,6 @@ from octridev_intercom.client import (
 from octridev_intercom.errors import SdkRawResponse
 from octridev_intercom.types import (
     ApiError,
-    DeletedHelpCenterRedirectObject,
     HelpCenterRedirect,
     HelpCenterRedirectList,
     IntercomVersion,
@@ -91,10 +92,7 @@ async def list_help_center_redirects_raw(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, HelpCenterRedirectList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, HelpCenterRedirectList)
     )
 
 
@@ -158,11 +156,165 @@ def list_help_center_redirects_raw_sync(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, HelpCenterRedirectList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, HelpCenterRedirectList)
     )
+
+
+async def list_help_center_redirects_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    help_center_id: str,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[HelpCenterRedirect]:
+    """Lists URL redirects configured for a help center, ordered by the `updated_at`
+    attribute in descending order. Use `page` and `per_page` to paginate the results.
+    Access requires the `read_help_center_redirects_scope` OAuth scope.
+
+    You can fetch a list of all URL redirects for a help center by making a GET request
+    to `https://api.intercom.io/help_center/help_centers/{help_center_id}/redirects`.
+    Redirects are returned in descending order on the `updated_at` attribute. Requires
+    the `read_help_center_redirects_scope` OAuth scope.
+
+    Args:
+        help_center_id: The unique identifier for the help center.
+        page: The page of results to fetch. Defaults to the first page.
+        per_page: The number of results to return per page. Defaults to 50, maximum 250.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_help_center_redirects(
+            _client_config,
+            help_center_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[HelpCenterRedirect] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+async def list_help_center_redirects_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    help_center_id: str,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[HelpCenterRedirectList, HelpCenterRedirect]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_help_center_redirects(
+            _client_config,
+            help_center_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[HelpCenterRedirect] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
+
+
+def list_help_center_redirects_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    help_center_id: str,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[HelpCenterRedirect]:
+    """Lists URL redirects configured for a help center, ordered by the `updated_at`
+    attribute in descending order. Use `page` and `per_page` to paginate the results.
+    Access requires the `read_help_center_redirects_scope` OAuth scope.
+
+    You can fetch a list of all URL redirects for a help center by making a GET request
+    to `https://api.intercom.io/help_center/help_centers/{help_center_id}/redirects`.
+    Redirects are returned in descending order on the `updated_at` attribute. Requires
+    the `read_help_center_redirects_scope` OAuth scope.
+
+    Args:
+        help_center_id: The unique identifier for the help center.
+        page: The page of results to fetch. Defaults to the first page.
+        per_page: The number of results to return per page. Defaults to 50, maximum 250.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_help_center_redirects_sync(
+            _client_config,
+            help_center_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[HelpCenterRedirect] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        yield from _items
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+def list_help_center_redirects_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    help_center_id: str,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[HelpCenterRedirectList, HelpCenterRedirect]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_help_center_redirects_sync(
+            _client_config,
+            help_center_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[HelpCenterRedirect] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
 
 
 CreateHelpCenterRedirectError: TypeAlias = ApiError
@@ -465,138 +617,19 @@ def retrieve_help_center_redirect_raw_sync(
     )
 
 
-DeleteHelpCenterRedirectError: TypeAlias = ApiError
-
-
-async def delete_help_center_redirect(
-    _client_config: ClientConfig | SdkNamespace,
-    help_center_id: str,
-    id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> DeletedHelpCenterRedirectObject:
-    """Deletes a specific redirect from a help center. Identify the help center and
-    redirect with `help_center_id` and `id`. The operation requires the
-    `read_write_help_center_redirects_scope` OAuth scope.
-
-    You can delete a single redirect by making a DELETE request to
-    `https://api.intercom.io/help_center/help_centers/{help_center_id}/redirects/{id}`.
-    Requires the `read_write_help_center_redirects_scope` OAuth scope.
-
-    Args:
-        help_center_id: The unique identifier for the help center.
-        id: The unique identifier for the redirect.
-    """
-
-    return (
-        await delete_help_center_redirect_raw(
-            _client_config, help_center_id, id, intercom_version, request_options=request_options
-        )
-    ).parse()
-
-
-async def delete_help_center_redirect_raw(
-    _client_config: ClientConfig | SdkNamespace,
-    help_center_id: str,
-    id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[DeletedHelpCenterRedirectObject]:
-    """``delete_help_center_redirect`` before decoding; ``parse()`` on the result decodes it."""
-
-    _resp = await sdk_request(
-        "DELETE",
-        f"/help_center/help_centers/{encode_path_segment(help_center_id, 'help_center_id')}"
-        f"/redirects/{encode_path_segment(id, 'id')}",
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        operation_id="delete_help_center_redirect",
-        errors={"401": ApiError, "404": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DeletedHelpCenterRedirectObject), response.data
-        ),
-    )
-
-
-def delete_help_center_redirect_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    help_center_id: str,
-    id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> DeletedHelpCenterRedirectObject:
-    """Deletes a specific redirect from a help center. Identify the help center and
-    redirect with `help_center_id` and `id`. The operation requires the
-    `read_write_help_center_redirects_scope` OAuth scope.
-
-    You can delete a single redirect by making a DELETE request to
-    `https://api.intercom.io/help_center/help_centers/{help_center_id}/redirects/{id}`.
-    Requires the `read_write_help_center_redirects_scope` OAuth scope.
-
-    Args:
-        help_center_id: The unique identifier for the help center.
-        id: The unique identifier for the redirect.
-    """
-
-    return delete_help_center_redirect_raw_sync(
-        _client_config, help_center_id, id, intercom_version, request_options=request_options
-    ).parse()
-
-
-def delete_help_center_redirect_raw_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    help_center_id: str,
-    id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[DeletedHelpCenterRedirectObject]:
-    """``delete_help_center_redirect_sync`` before decoding.
-
-    ``parse()`` on the result decodes it.
-    """
-
-    _resp = sdk_request_sync(
-        "DELETE",
-        f"/help_center/help_centers/{encode_path_segment(help_center_id, 'help_center_id')}"
-        f"/redirects/{encode_path_segment(id, 'id')}",
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        operation_id="delete_help_center_redirect",
-        errors={"401": ApiError, "404": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DeletedHelpCenterRedirectObject), response.data
-        ),
-    )
-
-
 __all__ = [
     "CreateHelpCenterRedirectError",
-    "DeleteHelpCenterRedirectError",
     "ListHelpCenterRedirectsError",
     "RetrieveHelpCenterRedirectError",
     "create_help_center_redirect",
     "create_help_center_redirect_raw",
     "create_help_center_redirect_raw_sync",
     "create_help_center_redirect_sync",
-    "delete_help_center_redirect",
-    "delete_help_center_redirect_raw",
-    "delete_help_center_redirect_raw_sync",
-    "delete_help_center_redirect_sync",
     "list_help_center_redirects",
+    "list_help_center_redirects_pages",
+    "list_help_center_redirects_pages_sync",
+    "list_help_center_redirects_paginated",
+    "list_help_center_redirects_paginated_sync",
     "list_help_center_redirects_raw",
     "list_help_center_redirects_raw_sync",
     "list_help_center_redirects_sync",

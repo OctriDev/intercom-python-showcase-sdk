@@ -17,7 +17,131 @@ from octridev_intercom.client import (
     serialize_headers,
 )
 from octridev_intercom.errors import SdkRawResponse
-from octridev_intercom.types import ApiError, HelpCenter, HelpCenterList, IntercomVersion
+from octridev_intercom.types import (
+    ApiError,
+    DeletedHelpCenterRedirectObject,
+    HelpCenter,
+    HelpCenterList,
+    IntercomVersion,
+)
+
+DeleteHelpCenterRedirectError: TypeAlias = ApiError
+
+
+async def delete_help_center_redirect(
+    _client_config: ClientConfig | SdkNamespace,
+    help_center_id: str,
+    id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> DeletedHelpCenterRedirectObject:
+    """Deletes a specific redirect from a help center. Identify the help center and
+    redirect with `help_center_id` and `id`. The operation requires the
+    `read_write_help_center_redirects_scope` OAuth scope.
+
+    You can delete a single redirect by making a DELETE request to
+    `https://api.intercom.io/help_center/help_centers/{help_center_id}/redirects/{id}`.
+    Requires the `read_write_help_center_redirects_scope` OAuth scope.
+
+    Args:
+        help_center_id: The unique identifier for the help center.
+        id: The unique identifier for the redirect.
+    """
+
+    return (
+        await delete_help_center_redirect_raw(
+            _client_config, help_center_id, id, intercom_version, request_options=request_options
+        )
+    ).parse()
+
+
+async def delete_help_center_redirect_raw(
+    _client_config: ClientConfig | SdkNamespace,
+    help_center_id: str,
+    id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> SdkRawResponse[DeletedHelpCenterRedirectObject]:
+    """``delete_help_center_redirect`` before decoding; ``parse()`` on the result decodes it."""
+
+    _resp = await sdk_request(
+        "DELETE",
+        f"/help_center/help_centers/{encode_path_segment(help_center_id, 'help_center_id')}"
+        f"/redirects/{encode_path_segment(id, 'id')}",
+        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
+        operation_id="delete_help_center_redirect",
+        errors={"401": ApiError, "404": ApiError},
+        response_decoder="json",
+        request_options=request_options,
+        config=_client_config,
+    )
+    return SdkRawResponse(
+        _resp,
+        lambda response: sdk_resource(
+            read_response(response.data, DeletedHelpCenterRedirectObject), response.data
+        ),
+    )
+
+
+def delete_help_center_redirect_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    help_center_id: str,
+    id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> DeletedHelpCenterRedirectObject:
+    """Deletes a specific redirect from a help center. Identify the help center and
+    redirect with `help_center_id` and `id`. The operation requires the
+    `read_write_help_center_redirects_scope` OAuth scope.
+
+    You can delete a single redirect by making a DELETE request to
+    `https://api.intercom.io/help_center/help_centers/{help_center_id}/redirects/{id}`.
+    Requires the `read_write_help_center_redirects_scope` OAuth scope.
+
+    Args:
+        help_center_id: The unique identifier for the help center.
+        id: The unique identifier for the redirect.
+    """
+
+    return delete_help_center_redirect_raw_sync(
+        _client_config, help_center_id, id, intercom_version, request_options=request_options
+    ).parse()
+
+
+def delete_help_center_redirect_raw_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    help_center_id: str,
+    id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> SdkRawResponse[DeletedHelpCenterRedirectObject]:
+    """``delete_help_center_redirect_sync`` before decoding.
+
+    ``parse()`` on the result decodes it.
+    """
+
+    _resp = sdk_request_sync(
+        "DELETE",
+        f"/help_center/help_centers/{encode_path_segment(help_center_id, 'help_center_id')}"
+        f"/redirects/{encode_path_segment(id, 'id')}",
+        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
+        operation_id="delete_help_center_redirect",
+        errors={"401": ApiError, "404": ApiError},
+        response_decoder="json",
+        request_options=request_options,
+        config=_client_config,
+    )
+    return SdkRawResponse(
+        _resp,
+        lambda response: sdk_resource(
+            read_response(response.data, DeletedHelpCenterRedirectObject), response.data
+        ),
+    )
+
 
 RetrieveHelpCenterError: TypeAlias = ApiError
 
@@ -212,8 +336,13 @@ def list_help_centers_raw_sync(
 
 
 __all__ = [
+    "DeleteHelpCenterRedirectError",
     "ListHelpCentersError",
     "RetrieveHelpCenterError",
+    "delete_help_center_redirect",
+    "delete_help_center_redirect_raw",
+    "delete_help_center_redirect_raw_sync",
+    "delete_help_center_redirect_sync",
     "list_help_centers",
     "list_help_centers_raw",
     "list_help_centers_raw_sync",

@@ -25,6 +25,7 @@ from ._client_transport import (
     _body_kwargs,
     _check_file_text,
     _check_headers,
+    _credential_advice,
     _request_id,
     _request_target,
     _with_bracket_fields,
@@ -272,7 +273,9 @@ async def sdk_stream(
         headers.update(extra_headers)
     # After the operation's headers, so an apiKey cookie joins its cookies.
     if not foreign:
-        await _apply_auth(cfg, headers, extra_query, operation_id)
+        await _apply_auth(
+            cfg, headers, extra_query, operation_id, (request_options or {}).get("headers", {})
+        )
     elif cfg.auth is not None:
         headers.update(cfg.auth.headers)
     if request_options:
@@ -302,6 +305,9 @@ async def sdk_stream(
                     headers={k.lower(): v for k, v in response.headers.items()},
                     request_id=_request_id(response.headers),
                     errors=errors,
+                    advice=None
+                    if foreign
+                    else _credential_advice(response.status_code, headers, merged or {}),
                 )
             if _answered_with_json(stream_format, response):
                 raise _json_answer_error(response, await response.aread())
@@ -378,7 +384,9 @@ def sdk_stream_sync(
         headers.update(extra_headers)
     # After the operation's headers, so an apiKey cookie joins its cookies.
     if not foreign:
-        _apply_auth_sync(cfg, headers, extra_query, operation_id)
+        _apply_auth_sync(
+            cfg, headers, extra_query, operation_id, (request_options or {}).get("headers", {})
+        )
     elif cfg.auth is not None:
         headers.update(cfg.auth.headers)
     if request_options:
@@ -408,6 +416,9 @@ def sdk_stream_sync(
                     headers={k.lower(): v for k, v in response.headers.items()},
                     request_id=_request_id(response.headers),
                     errors=errors,
+                    advice=None
+                    if foreign
+                    else _credential_advice(response.status_code, headers, merged or {}),
                 )
             if _answered_with_json(stream_format, response):
                 raise _json_answer_error(response, response.read())

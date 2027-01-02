@@ -340,7 +340,7 @@ class RetryConfig:
     max_attempts: int = 3
     retry_on: tuple[int, ...] = (408, 425, 429, 500, 502, 503, 504)
     backoff_ms: int = 500
-    max_backoff_ms: int = 8000
+    max_backoff_ms: int = 60000
 
 
 @dataclass
@@ -418,6 +418,10 @@ SyncMiddleware = Callable[["SdkRequest", SyncSdkNext], SdkResponse[Any]]
 # POSTs/PATCHes only retry on the explicit "back off and try again" statuses.
 _IDEMPOTENT_METHODS = frozenset({"GET", "HEAD", "PUT", "DELETE", "OPTIONS"})
 _ALWAYS_RETRYABLE_STATUSES = frozenset({429, 503})
+
+# A Retry-After is waited for up to this long, or up to the client's own
+# longest backoff where that is longer.
+_MAX_RETRY_AFTER_S = 60
 _REQUEST_ID_HEADERS = ("x-request-id", "openai-request-id", "x-amzn-requestid", "request-id")
 _DEFAULT_BASE_URL = "https://api.intercom.io"
 # A request to an operation that declares its own server goes there, unless the

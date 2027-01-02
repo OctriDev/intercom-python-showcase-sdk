@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import Any, Literal, TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,6 +11,7 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     encode_path_segment,
     omit_none,
     sdk_request,
@@ -23,9 +25,9 @@ from octridev_intercom.types import (
     ApiError,
     CreateDataConnectorRequestDataInputsItem,
     CreateDataConnectorRequestHeadersItem,
+    DataConnector,
     DataConnectorDetail,
     DataConnectorList,
-    DeletedDataConnectorObject,
     IntercomVersion,
 )
 from octridev_intercom.validation import validate_range
@@ -95,12 +97,7 @@ async def list_data_connectors_raw(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DataConnectorList), response.data
-        ),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, DataConnectorList))
 
 
 def list_data_connectors_sync(
@@ -158,12 +155,132 @@ def list_data_connectors_raw_sync(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DataConnectorList), response.data
-        ),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, DataConnectorList))
+
+
+async def list_data_connectors_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[DataConnector]:
+    """Lists the workspace's data connectors, ordered by most recently updated first. Use
+    `per_page` to control the page size and `starting_after` to continue from a previous
+    response's pagination cursor. Data connectors let workflows and AI agents make HTTP
+    requests to external APIs.
+
+    Returns a paginated list of all data connectors for the workspace, ordered by most
+    recently updated first. Data connectors allow workflows and AI agents to make HTTP
+    requests to external APIs.
+
+    Args:
+        per_page: The number of results to return per page. Defaults to 20, minimum 1,
+            maximum 50.
+        starting_after: The cursor value from `pages.next.starting_after` in a previous
+            response. Used to paginate through results.
+    """
+    _cursor = starting_after
+    while True:
+        _page = await list_data_connectors(
+            _client_config, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[DataConnector] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+async def list_data_connectors_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[DataConnectorList, DataConnector]]:
+    _cursor = starting_after
+    while True:
+        _page = await list_data_connectors(
+            _client_config, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[DataConnector] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
+
+
+def list_data_connectors_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[DataConnector]:
+    """Lists the workspace's data connectors, ordered by most recently updated first. Use
+    `per_page` to control the page size and `starting_after` to continue from a previous
+    response's pagination cursor. Data connectors let workflows and AI agents make HTTP
+    requests to external APIs.
+
+    Returns a paginated list of all data connectors for the workspace, ordered by most
+    recently updated first. Data connectors allow workflows and AI agents to make HTTP
+    requests to external APIs.
+
+    Args:
+        per_page: The number of results to return per page. Defaults to 20, minimum 1,
+            maximum 50.
+        starting_after: The cursor value from `pages.next.starting_after` in a previous
+            response. Used to paginate through results.
+    """
+    _cursor = starting_after
+    while True:
+        _page = list_data_connectors_sync(
+            _client_config, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[DataConnector] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        yield from _items
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+def list_data_connectors_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[DataConnectorList, DataConnector]]:
+    _cursor = starting_after
+    while True:
+        _page = list_data_connectors_sync(
+            _client_config, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[DataConnector] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
 
 
 CreateDataConnectorError: TypeAlias = ApiError
@@ -548,125 +665,19 @@ def retrieve_data_connector_raw_sync(
     )
 
 
-DeleteDataConnectorError: TypeAlias = ApiError
-
-
-async def delete_data_connector(
-    _client_config: ClientConfig | SdkNamespace,
-    id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> DeletedDataConnectorObject:
-    """Deletes an existing data connector. The connector must be in `draft` state and must
-    not be used by any workflows or AI agents. Use the returned `deleted` value to
-    confirm the deletion.
-
-    Delete an existing data connector. The connector must be in `draft` state and must
-    not be in use by any workflows or AI agents.
-
-    Args:
-        id: The unique identifier of the data connector
-    """
-
-    return (
-        await delete_data_connector_raw(
-            _client_config, id, intercom_version, request_options=request_options
-        )
-    ).parse()
-
-
-async def delete_data_connector_raw(
-    _client_config: ClientConfig | SdkNamespace,
-    id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[DeletedDataConnectorObject]:
-    """``delete_data_connector`` before decoding; ``parse()`` on the result decodes it."""
-
-    _resp = await sdk_request(
-        "DELETE",
-        f"/data_connectors/{encode_path_segment(id, 'id')}",
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        operation_id="delete_data_connector",
-        errors={"401": ApiError, "404": ApiError, "409": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DeletedDataConnectorObject), response.data
-        ),
-    )
-
-
-def delete_data_connector_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> DeletedDataConnectorObject:
-    """Deletes an existing data connector. The connector must be in `draft` state and must
-    not be used by any workflows or AI agents. Use the returned `deleted` value to
-    confirm the deletion.
-
-    Delete an existing data connector. The connector must be in `draft` state and must
-    not be in use by any workflows or AI agents.
-
-    Args:
-        id: The unique identifier of the data connector
-    """
-
-    return delete_data_connector_raw_sync(
-        _client_config, id, intercom_version, request_options=request_options
-    ).parse()
-
-
-def delete_data_connector_raw_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[DeletedDataConnectorObject]:
-    """``delete_data_connector_sync`` before decoding; ``parse()`` on the result decodes it."""
-
-    _resp = sdk_request_sync(
-        "DELETE",
-        f"/data_connectors/{encode_path_segment(id, 'id')}",
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        operation_id="delete_data_connector",
-        errors={"401": ApiError, "404": ApiError, "409": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DeletedDataConnectorObject), response.data
-        ),
-    )
-
-
 __all__ = [
     "CreateDataConnectorError",
-    "DeleteDataConnectorError",
     "ListDataConnectorsError",
     "RetrieveDataConnectorError",
     "create_data_connector",
     "create_data_connector_raw",
     "create_data_connector_raw_sync",
     "create_data_connector_sync",
-    "delete_data_connector",
-    "delete_data_connector_raw",
-    "delete_data_connector_raw_sync",
-    "delete_data_connector_sync",
     "list_data_connectors",
+    "list_data_connectors_pages",
+    "list_data_connectors_pages_sync",
+    "list_data_connectors_paginated",
+    "list_data_connectors_paginated_sync",
     "list_data_connectors_raw",
     "list_data_connectors_raw_sync",
     "list_data_connectors_sync",

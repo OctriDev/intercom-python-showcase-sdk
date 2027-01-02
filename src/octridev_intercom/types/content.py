@@ -311,7 +311,7 @@ class ContentSearchResponsePages(BaseModel):
         return value
 
 
-class ContentSearchResponse(BaseModel, SdkResource):
+class ContentSearchResponse(BaseModel):
     """A paginated list of Knowledge Hub content results matching a search query."""
 
     type: Literal["list"] | str | None = None

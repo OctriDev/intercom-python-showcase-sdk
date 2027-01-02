@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,6 +11,7 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     encode_path_segment,
     sdk_request,
     sdk_request_sync,
@@ -100,10 +102,7 @@ async def list_data_connector_versions_raw(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DataConnectorVersionList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, DataConnectorVersionList)
     )
 
 
@@ -179,11 +178,149 @@ def list_data_connector_versions_raw_sync(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DataConnectorVersionList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, DataConnectorVersionList)
     )
+
+
+async def list_data_connector_versions_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[DataConnectorVersion]:
+    """Lists a data connector's version history, with the newest snapshots first. Use
+    `starting_after` to continue through the paginated results; a connector that has
+    never been published returns an empty `data` list. You need the
+    `read_data_connector_versions` or `read_write_data_connector_versions` OAuth scope
+    to access this operation.
+
+    Retrieve the version history of a data connector, newest first. Each entry is a
+    point-in-time snapshot of the connector's configuration, with the status it has
+    today and an optional note. Results are paginated. `pages.next` is omitted on the
+    last page. A data connector that has never been published returns an empty `data`
+    list. Requires the `read_data_connector_versions` or
+    `read_write_data_connector_versions` OAuth scope.
+
+    Args:
+        id: The unique identifier for the data connector.
+        per_page: The number of results per page (1-50, default 20). Values outside this
+            range are clamped, so values below 1 are treated as 1. A non-integer value falls
+            back to the default of 20.
+        starting_after: Cursor for pagination. Use the value from
+            `pages.next.starting_after` in a previous response.
+    """
+    _cursor = starting_after
+    while True:
+        _page = await list_data_connector_versions(
+            _client_config, id, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[DataConnectorVersion] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+async def list_data_connector_versions_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[DataConnectorVersionList, DataConnectorVersion]]:
+    _cursor = starting_after
+    while True:
+        _page = await list_data_connector_versions(
+            _client_config, id, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[DataConnectorVersion] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
+
+
+def list_data_connector_versions_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[DataConnectorVersion]:
+    """Lists a data connector's version history, with the newest snapshots first. Use
+    `starting_after` to continue through the paginated results; a connector that has
+    never been published returns an empty `data` list. You need the
+    `read_data_connector_versions` or `read_write_data_connector_versions` OAuth scope
+    to access this operation.
+
+    Retrieve the version history of a data connector, newest first. Each entry is a
+    point-in-time snapshot of the connector's configuration, with the status it has
+    today and an optional note. Results are paginated. `pages.next` is omitted on the
+    last page. A data connector that has never been published returns an empty `data`
+    list. Requires the `read_data_connector_versions` or
+    `read_write_data_connector_versions` OAuth scope.
+
+    Args:
+        id: The unique identifier for the data connector.
+        per_page: The number of results per page (1-50, default 20). Values outside this
+            range are clamped, so values below 1 are treated as 1. A non-integer value falls
+            back to the default of 20.
+        starting_after: Cursor for pagination. Use the value from
+            `pages.next.starting_after` in a previous response.
+    """
+    _cursor = starting_after
+    while True:
+        _page = list_data_connector_versions_sync(
+            _client_config, id, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[DataConnectorVersion] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        yield from _items
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+def list_data_connector_versions_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[DataConnectorVersionList, DataConnectorVersion]]:
+    _cursor = starting_after
+    while True:
+        _page = list_data_connector_versions_sync(
+            _client_config, id, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[DataConnectorVersion] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
 
 
 RetrieveDataConnectorVersionError: TypeAlias = ApiError
@@ -449,6 +586,10 @@ __all__ = [
     "RetrieveDataConnectorVersionError",
     "UpdateDataConnectorVersionError",
     "list_data_connector_versions",
+    "list_data_connector_versions_pages",
+    "list_data_connector_versions_pages_sync",
+    "list_data_connector_versions_paginated",
+    "list_data_connector_versions_paginated_sync",
     "list_data_connector_versions_raw",
     "list_data_connector_versions_raw_sync",
     "list_data_connector_versions_sync",

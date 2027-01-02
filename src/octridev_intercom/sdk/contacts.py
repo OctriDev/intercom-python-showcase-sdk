@@ -34,6 +34,10 @@ from ..methods.contacts import (
     delete_contact_raw_sync,
     delete_contact_sync,
     list_contact_activities,
+    list_contact_activities_pages,
+    list_contact_activities_pages_sync,
+    list_contact_activities_paginated,
+    list_contact_activities_paginated_sync,
     list_contact_activities_raw,
     list_contact_activities_raw_sync,
     list_contact_activities_sync,
@@ -66,6 +70,10 @@ from ..methods.contacts import (
     list_contacts_tags_raw_sync,
     list_contacts_tags_sync,
     list_deleted_contacts,
+    list_deleted_contacts_pages,
+    list_deleted_contacts_pages_sync,
+    list_deleted_contacts_paginated,
+    list_deleted_contacts_paginated_sync,
     list_deleted_contacts_raw,
     list_deleted_contacts_raw_sync,
     list_deleted_contacts_sync,
@@ -136,6 +144,8 @@ class _ContactsNamespace(SdkNamespace):
     list_subscriptions = list_contacts_subscriptions_sync
     list_tags = list_contacts_tags_sync
     list_deleted = list_deleted_contacts_sync
+    list_deleted_paginated = list_deleted_contacts_paginated_sync
+    list_deleted_pages = list_deleted_contacts_pages_sync
     update = update_contact_sync
     show = show_contact_sync
     delete = delete_contact_sync
@@ -143,6 +153,8 @@ class _ContactsNamespace(SdkNamespace):
     preview_merge = preview_merge_contact_sync
     search = search_contacts_sync
     list_activities = list_contact_activities_sync
+    list_activities_paginated = list_contact_activities_paginated_sync
+    list_activities_pages = list_contact_activities_pages_sync
     list = list_contacts_sync
     create = create_contact_sync
     show_by_external_id = show_contact_by_external_id_sync
@@ -194,6 +206,8 @@ class _AsyncContactsNamespace(SdkNamespace):
     list_subscriptions = list_contacts_subscriptions
     list_tags = list_contacts_tags
     list_deleted = list_deleted_contacts
+    list_deleted_paginated = list_deleted_contacts_paginated
+    list_deleted_pages = list_deleted_contacts_pages
     update = update_contact
     show = show_contact
     delete = delete_contact
@@ -201,6 +215,8 @@ class _AsyncContactsNamespace(SdkNamespace):
     preview_merge = preview_merge_contact
     search = search_contacts
     list_activities = list_contact_activities
+    list_activities_paginated = list_contact_activities_paginated
+    list_activities_pages = list_contact_activities_pages
     list = list_contacts
     create = create_contact
     show_by_external_id = show_contact_by_external_id

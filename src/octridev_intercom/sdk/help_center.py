@@ -26,6 +26,10 @@ from ..methods.help_center import (
     list_all_collections_raw_sync,
     list_all_collections_sync,
     list_help_center_redirects,
+    list_help_center_redirects_pages,
+    list_help_center_redirects_pages_sync,
+    list_help_center_redirects_paginated,
+    list_help_center_redirects_paginated_sync,
     list_help_center_redirects_raw,
     list_help_center_redirects_raw_sync,
     list_help_center_redirects_sync,
@@ -68,6 +72,8 @@ class _HelpCenterNamespaceWithRawResponse(SdkNamespace):
 
 class _HelpCenterNamespace(SdkNamespace):
     list_redirects = list_help_center_redirects_sync
+    list_redirects_paginated = list_help_center_redirects_paginated_sync
+    list_redirects_pages = list_help_center_redirects_pages_sync
     create_redirect = create_help_center_redirect_sync
     retrieve_redirect = retrieve_help_center_redirect_sync
     delete_redirect = delete_help_center_redirect_sync
@@ -100,6 +106,8 @@ class _AsyncHelpCenterNamespaceWithRawResponse(SdkNamespace):
 
 class _AsyncHelpCenterNamespace(SdkNamespace):
     list_redirects = list_help_center_redirects
+    list_redirects_paginated = list_help_center_redirects_paginated
+    list_redirects_pages = list_help_center_redirects_pages
     create_redirect = create_help_center_redirect
     retrieve_redirect = retrieve_help_center_redirect
     delete_redirect = delete_help_center_redirect

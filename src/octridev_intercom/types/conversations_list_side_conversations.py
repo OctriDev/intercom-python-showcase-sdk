@@ -9,7 +9,6 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 from typing_extensions import TypeAliasType
 
-from octridev_intercom.client import SdkResource
 from octridev_intercom.types.conversations_create_conversation import (
     CustomerRequest,
     SideConversationSummary,
@@ -49,7 +48,7 @@ class SideConversationListPages(BaseModel):
     """
 
 
-class SideConversationList(BaseModel, SdkResource):
+class SideConversationList(BaseModel):
     """A paginated list of side conversations for a conversation."""
 
     type: Literal["side_conversation.list"] | str | None = None

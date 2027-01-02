@@ -38,6 +38,10 @@ from ..methods.companies import (
     retrieve_companies_by_id_raw_sync,
     retrieve_companies_by_id_sync,
     retrieve_company,
+    retrieve_company_pages,
+    retrieve_company_pages_sync,
+    retrieve_company_paginated,
+    retrieve_company_paginated_sync,
     retrieve_company_raw,
     retrieve_company_raw_sync,
     retrieve_company_sync,
@@ -74,6 +78,8 @@ class _CompaniesNamespaceWithRawResponse(SdkNamespace):
 class _CompaniesNamespace(SdkNamespace):
     create_or_update = create_or_update_company_sync
     retrieve = retrieve_company_sync
+    retrieve_paginated = retrieve_company_paginated_sync
+    retrieve_pages = retrieve_company_pages_sync
     retrieve_by_id = retrieve_companies_by_id_sync
     update = update_company_sync
     delete = delete_company_sync
@@ -108,6 +114,8 @@ class _AsyncCompaniesNamespaceWithRawResponse(SdkNamespace):
 class _AsyncCompaniesNamespace(SdkNamespace):
     create_or_update = create_or_update_company
     retrieve = retrieve_company
+    retrieve_paginated = retrieve_company_paginated
+    retrieve_pages = retrieve_company_pages
     retrieve_by_id = retrieve_companies_by_id
     update = update_company
     delete = delete_company

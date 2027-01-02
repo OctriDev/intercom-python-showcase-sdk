@@ -265,8 +265,9 @@ def validate_email(field: str, value: str | None) -> None:
 def validate_uri(field: str, value: str | None) -> None:
     if value is None:
         return
-    # An absolute URI needs a scheme only, as in `git:git.example.com/...`.
-    if not urlparse(value).scheme:
+    # An absolute URI needs a scheme only, as in `git:git.example.com/...`, and an
+    # API may name its own pages without a host: `/accounts?page=2`.
+    if not value.startswith("/") and not urlparse(value).scheme:
         raise SdkValidationError(
             field, "format:uri", f"Validation failed for '{field}': must be a valid URI"
         )

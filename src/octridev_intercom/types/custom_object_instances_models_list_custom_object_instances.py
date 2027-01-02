@@ -3,13 +3,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 from typing_extensions import TypeAliasType
 
-from octridev_intercom.client import SdkResource
 from octridev_intercom.types.shared_ai import AiAgentEventOtpEmailVerificationFailed
 
 from ..validation import UnionMember, validate_required, validate_uuid
@@ -168,7 +167,7 @@ class CustomObjectInstanceList(BaseModel):
     """
 
 
-class CustomObjectInstancesPaginatedList(BaseModel, SdkResource):
+class CustomObjectInstancesPaginatedList(BaseModel):
     """A paginated list of custom object instances."""
 
     type: Literal["list"] | str | None = None
@@ -194,6 +193,10 @@ class CustomObjectInstancesPaginatedList(BaseModel, SdkResource):
     """
     data: list[CustomObjectInstance | None] | None = None
     """An array of Custom Object Instance objects."""
+
+    def __iter__(self) -> Iterator[CustomObjectInstance | None]:  # type: ignore[override]
+        """The items of this page."""
+        return iter(self.data or ())
 
 
 class ConversationAttributeUpdatedByWorkflowWorkflow(BaseModel):

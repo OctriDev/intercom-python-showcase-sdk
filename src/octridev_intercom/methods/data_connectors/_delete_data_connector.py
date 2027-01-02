@@ -21,11 +21,117 @@ from octridev_intercom.errors import SdkRawResponse
 from octridev_intercom.types import (
     ApiError,
     DataConnectorDetail,
+    DeletedDataConnectorObject,
     IntercomVersion,
     UpdateDataConnectorRequestDataInputsItem,
     UpdateDataConnectorRequestHeadersItem,
 )
 from octridev_intercom.wire import to_wire
+
+DeleteDataConnectorError: TypeAlias = ApiError
+
+
+async def delete_data_connector(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> DeletedDataConnectorObject:
+    """Deletes an existing data connector. The connector must be in `draft` state and must
+    not be used by any workflows or AI agents. Use the returned `deleted` value to
+    confirm the deletion.
+
+    Delete an existing data connector. The connector must be in `draft` state and must
+    not be in use by any workflows or AI agents.
+
+    Args:
+        id: The unique identifier of the data connector
+    """
+
+    return (
+        await delete_data_connector_raw(
+            _client_config, id, intercom_version, request_options=request_options
+        )
+    ).parse()
+
+
+async def delete_data_connector_raw(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> SdkRawResponse[DeletedDataConnectorObject]:
+    """``delete_data_connector`` before decoding; ``parse()`` on the result decodes it."""
+
+    _resp = await sdk_request(
+        "DELETE",
+        f"/data_connectors/{encode_path_segment(id, 'id')}",
+        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
+        operation_id="delete_data_connector",
+        errors={"401": ApiError, "404": ApiError, "409": ApiError},
+        response_decoder="json",
+        request_options=request_options,
+        config=_client_config,
+    )
+    return SdkRawResponse(
+        _resp,
+        lambda response: sdk_resource(
+            read_response(response.data, DeletedDataConnectorObject), response.data
+        ),
+    )
+
+
+def delete_data_connector_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> DeletedDataConnectorObject:
+    """Deletes an existing data connector. The connector must be in `draft` state and must
+    not be used by any workflows or AI agents. Use the returned `deleted` value to
+    confirm the deletion.
+
+    Delete an existing data connector. The connector must be in `draft` state and must
+    not be in use by any workflows or AI agents.
+
+    Args:
+        id: The unique identifier of the data connector
+    """
+
+    return delete_data_connector_raw_sync(
+        _client_config, id, intercom_version, request_options=request_options
+    ).parse()
+
+
+def delete_data_connector_raw_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    id: str,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> SdkRawResponse[DeletedDataConnectorObject]:
+    """``delete_data_connector_sync`` before decoding; ``parse()`` on the result decodes it."""
+
+    _resp = sdk_request_sync(
+        "DELETE",
+        f"/data_connectors/{encode_path_segment(id, 'id')}",
+        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
+        operation_id="delete_data_connector",
+        errors={"401": ApiError, "404": ApiError, "409": ApiError},
+        response_decoder="json",
+        request_options=request_options,
+        config=_client_config,
+    )
+    return SdkRawResponse(
+        _resp,
+        lambda response: sdk_resource(
+            read_response(response.data, DeletedDataConnectorObject), response.data
+        ),
+    )
+
 
 UpdateDataConnectorError: TypeAlias = ApiError
 
@@ -309,7 +415,12 @@ def update_data_connector_raw_sync(
 
 
 __all__ = [
+    "DeleteDataConnectorError",
     "UpdateDataConnectorError",
+    "delete_data_connector",
+    "delete_data_connector_raw",
+    "delete_data_connector_raw_sync",
+    "delete_data_connector_sync",
     "update_data_connector",
     "update_data_connector_raw",
     "update_data_connector_raw_sync",

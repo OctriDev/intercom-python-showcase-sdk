@@ -144,7 +144,7 @@ class ContactActivityListPages(BaseModel):
     """Cursor for the next page of results."""
 
 
-class ContactActivityList(BaseModel, SdkResource):
+class ContactActivityList(BaseModel):
     """A paginated list of contact activity events."""
 
     type: Literal["list"] | str | None = None
@@ -340,7 +340,7 @@ class DeletedContactListPages(BaseModel):
     """Example: 1"""
 
 
-class DeletedContactList(BaseModel, SdkResource):
+class DeletedContactList(BaseModel):
     """A paginated list of deleted contacts."""
 
     type: Literal["list"] | str | None = None

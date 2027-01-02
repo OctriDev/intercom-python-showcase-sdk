@@ -31,7 +31,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "askFin:ask_fin",
@@ -1000,7 +1001,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "bulkContentActions:bulk_content_actions",
@@ -1010,7 +1012,7 @@
         "content"
       ],
       "mode": "normal",
-      "owner": "content",
+      "owner": "content._bulk_actions",
       "arguments": {
         "action": "publish",
         "content_ids": [
@@ -1063,7 +1065,7 @@
         "content"
       ],
       "mode": "normal",
-      "owner": "content",
+      "owner": "content._bulk_actions",
       "arguments": {
         "action": "publish",
         "content_ids": [
@@ -1562,7 +1564,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "changeTicketType:change_ticket_type",
@@ -1764,7 +1767,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "collectFinVoiceCallByExternalId:collect_fin_voice_call_by_external_id:404",
@@ -1800,7 +1804,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "collectFinVoiceCallById:collect_fin_voice_call_by_id",
@@ -1840,7 +1845,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "collectFinVoiceCallById:collect_fin_voice_call_by_id:404",
@@ -1876,7 +1882,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "collectFinVoiceCallByPhoneNumber:collect_fin_voice_call_by_phone_number",
@@ -1916,7 +1923,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "collectFinVoiceCallByPhoneNumber:collect_fin_voice_call_by_phone_number:401",
@@ -1952,7 +1960,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "collectFinVoiceCallsByConversationId:collect_fin_voice_calls_by_conversation_id",
@@ -1994,7 +2003,8 @@
         ],
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "collectFinVoiceCallsByConversationId:collect_fin_voice_calls_by_conversation_id:401",
@@ -2030,7 +2040,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "convertConversationToTicket:convert_conversation_to_ticket",
@@ -4538,7 +4549,7 @@
         "folders"
       ],
       "mode": "normal",
-      "owner": "folders",
+      "owner": "folders._folders",
       "arguments": {
         "folder": {
           "name": "Product Documentation",
@@ -4580,7 +4591,7 @@
         "folders"
       ],
       "mode": "normal",
-      "owner": "folders",
+      "owner": "folders._folders",
       "arguments": {
         "folder": {
           "name": "Product Documentation",
@@ -6373,7 +6384,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteArticle:delete_article:401",
@@ -6411,7 +6423,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteAudience:delete_audience",
@@ -6439,7 +6452,8 @@
         "expected": null,
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteAudience:delete_audience:401",
@@ -6477,7 +6491,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteCollection:delete_collection",
@@ -6509,7 +6524,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteCollection:delete_collection:401",
@@ -6547,7 +6563,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteCompany:delete_company",
@@ -6579,7 +6596,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteCompany:delete_company:401",
@@ -6617,7 +6635,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "DeleteContact:delete_contact",
@@ -6650,7 +6669,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "DeleteContact:delete_contact:401",
@@ -6688,7 +6708,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteContentImportSource:delete_content_import_source",
@@ -6716,7 +6737,8 @@
         "expected": null,
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteContentImportSource:delete_content_import_source:401",
@@ -6754,7 +6776,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteContentSnippet:delete_content_snippet",
@@ -6782,7 +6805,8 @@
         "expected": null,
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteContentSnippet:delete_content_snippet:404",
@@ -6819,7 +6843,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteConversation:delete_conversation",
@@ -6829,7 +6854,7 @@
         "conversations"
       ],
       "mode": "normal",
-      "owner": "conversations._update_conversation",
+      "owner": "conversations._retrieve_conversation",
       "arguments": {
         "conversation_id": 1,
         "intercom_version": "2.17",
@@ -6854,7 +6879,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteConversation:delete_conversation:401",
@@ -6864,7 +6890,7 @@
         "conversations"
       ],
       "mode": "normal",
-      "owner": "conversations._update_conversation",
+      "owner": "conversations._retrieve_conversation",
       "arguments": {
         "conversation_id": 1,
         "intercom_version": "2.17",
@@ -6895,7 +6921,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteConversationAttribute:delete_conversation_attribute",
@@ -6936,7 +6963,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteConversationAttribute:delete_conversation_attribute:401",
@@ -6974,7 +7002,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteConversationAttributeOption:delete_conversation_attribute_option",
@@ -7034,7 +7063,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteConversationAttributeOption:delete_conversation_attribute_option:401",
@@ -7075,7 +7105,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteCustomObjectInstancesByExternalId:delete_custom_object_instances_by_external_id",
@@ -7085,7 +7116,7 @@
         "customObjectInstances"
       ],
       "mode": "normal",
-      "owner": "custom_object_instances._delete_custom_object_instances_by_external_id",
+      "owner": "custom_object_instances._get_custom_object_instances_by_id",
       "arguments": {
         "custom_object_type_identifier": "Order",
         "custom_object_instance_id": "custom_object_instance-1",
@@ -7110,7 +7141,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteCustomObjectInstancesByExternalId:delete_custom_object_instances_by_external_id:401",
@@ -7120,7 +7152,7 @@
         "customObjectInstances"
       ],
       "mode": "normal",
-      "owner": "custom_object_instances._delete_custom_object_instances_by_external_id",
+      "owner": "custom_object_instances._get_custom_object_instances_by_id",
       "arguments": {
         "custom_object_type_identifier": "Order",
         "custom_object_instance_id": "custom_object_instance-1",
@@ -7151,7 +7183,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteCustomObjectInstancesById:delete_custom_object_instances_by_id",
@@ -7186,7 +7219,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteCustomObjectInstancesById:delete_custom_object_instances_by_id:401",
@@ -7227,7 +7261,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteDataConnector:delete_data_connector",
@@ -7237,7 +7272,7 @@
         "dataConnectors"
       ],
       "mode": "normal",
-      "owner": "data_connectors._data_connectors",
+      "owner": "data_connectors._delete_data_connector",
       "arguments": {
         "id": "12345",
         "intercom_version": "2.17"
@@ -7259,7 +7294,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteDataConnector:delete_data_connector:401",
@@ -7269,7 +7305,7 @@
         "dataConnectors"
       ],
       "mode": "normal",
-      "owner": "data_connectors._data_connectors",
+      "owner": "data_connectors._delete_data_connector",
       "arguments": {
         "id": "12345",
         "intercom_version": "2.17"
@@ -7297,7 +7333,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteDynamicContent:delete_dynamic_content",
@@ -7325,7 +7362,8 @@
         "expected": null,
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteDynamicContent:delete_dynamic_content:401",
@@ -7363,7 +7401,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteExternalPage:delete_external_page",
@@ -7408,7 +7447,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteExternalPage:delete_external_page:401",
@@ -7446,7 +7486,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteFolder:delete_folder",
@@ -7456,7 +7497,7 @@
         "folders"
       ],
       "mode": "normal",
-      "owner": "folders",
+      "owner": "folders._delete_folder",
       "arguments": {
         "id": 6,
         "intercom_version": "2.17"
@@ -7478,7 +7519,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteFolder:delete_folder:401",
@@ -7488,7 +7530,7 @@
         "folders"
       ],
       "mode": "normal",
-      "owner": "folders",
+      "owner": "folders._delete_folder",
       "arguments": {
         "id": 6,
         "intercom_version": "2.17"
@@ -7517,7 +7559,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteHelpCenterRedirect:delete_help_center_redirect",
@@ -7527,7 +7570,7 @@
         "helpCenter"
       ],
       "mode": "normal",
-      "owner": "help_center._help_centers",
+      "owner": "help_center._delete_help_center_redirect",
       "arguments": {
         "help_center_id": "123",
         "id": "26",
@@ -7552,7 +7595,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteHelpCenterRedirect:delete_help_center_redirect:401",
@@ -7562,7 +7606,7 @@
         "helpCenter"
       ],
       "mode": "normal",
-      "owner": "help_center._help_centers",
+      "owner": "help_center._delete_help_center_redirect",
       "arguments": {
         "help_center_id": "123",
         "id": "26",
@@ -7593,7 +7637,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteInternalArticle:delete_internal_article",
@@ -7625,7 +7670,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteInternalArticle:delete_internal_article:401",
@@ -7663,7 +7709,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteNewsItem:delete_news_item",
@@ -7695,7 +7742,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteNewsItem:delete_news_item:401",
@@ -7733,7 +7781,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteNote:delete_note",
@@ -7765,7 +7814,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteNote:delete_note:400",
@@ -7803,7 +7853,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteOfficeHoursException:delete_office_hours_exception",
@@ -7838,7 +7889,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteOfficeHoursException:delete_office_hours_exception:401",
@@ -7879,7 +7931,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteOfficeHoursSchedule:delete_office_hours_schedule",
@@ -7911,7 +7964,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteOfficeHoursSchedule:delete_office_hours_schedule:401",
@@ -7949,7 +8003,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteTag:delete_tag",
@@ -7977,7 +8032,8 @@
         "expected": null,
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteTag:delete_tag:400",
@@ -8015,7 +8071,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteTicket:delete_ticket",
@@ -8047,7 +8104,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "deleteTicket:delete_ticket:401",
@@ -8085,7 +8143,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachArticlesTag:detach_articles_tag",
@@ -8122,7 +8181,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachArticlesTag:detach_articles_tag:401",
@@ -8163,7 +8223,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachCompaniesContact:detach_companies_contact",
@@ -8216,7 +8277,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachCompaniesContact:detach_companies_contact:401",
@@ -8257,7 +8319,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachContentSnippetsTag:detach_content_snippets_tag",
@@ -8294,7 +8357,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachContentSnippetsTag:detach_content_snippets_tag:401",
@@ -8335,7 +8399,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachConversationsContact:detach_conversations_contact",
@@ -8459,7 +8524,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachInternalArticlesTag:detach_internal_articles_tag:401",
@@ -8500,7 +8566,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachSubscriptionTypeToContact:detach_subscription_type_to_contact",
@@ -8551,7 +8618,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachSubscriptionTypeToContact:detach_subscription_type_to_contact:401",
@@ -8592,7 +8660,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachTagFromContact:detach_tag_from_contact",
@@ -8632,7 +8701,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachTagFromContact:detach_tag_from_contact:401",
@@ -8673,7 +8743,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "detachTagFromConversation:detach_tag_from_conversation",
@@ -8886,7 +8957,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "dismissContactBanner:dismiss_contact_banner:404",
@@ -8927,7 +8999,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "downloadDataExport:download_data_export",
@@ -8955,7 +9028,8 @@
         "expected": null,
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "enqueueCreateTicket:enqueue_create_ticket",
@@ -9229,7 +9303,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "exportWorkflow:export_workflow:403",
@@ -9267,7 +9342,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "findTag:find_tag",
@@ -9299,7 +9375,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "findTag:find_tag:401",
@@ -9337,7 +9414,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getContentImportSource:get_content_import_source",
@@ -9375,7 +9453,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getContentImportSource:get_content_import_source:401",
@@ -9413,7 +9492,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getContentSnippet:get_content_snippet",
@@ -9464,7 +9544,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getContentSnippet:get_content_snippet:404",
@@ -9501,7 +9582,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getConversationAttribute:get_conversation_attribute",
@@ -9542,7 +9624,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getConversationAttribute:get_conversation_attribute:401",
@@ -9580,7 +9663,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getCustomObjectInstancesById:get_custom_object_instances_by_id",
@@ -9590,7 +9674,7 @@
         "customObjectInstances"
       ],
       "mode": "normal",
-      "owner": "custom_object_instances._custom_object_instances",
+      "owner": "custom_object_instances._get_custom_object_instances_by_id",
       "arguments": {
         "custom_object_type_identifier": "Order",
         "custom_object_instance_id": "custom_object_instance-1",
@@ -9623,7 +9707,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getCustomObjectInstancesById:get_custom_object_instances_by_id:401",
@@ -9633,7 +9718,7 @@
         "customObjectInstances"
       ],
       "mode": "normal",
-      "owner": "custom_object_instances._custom_object_instances",
+      "owner": "custom_object_instances._get_custom_object_instances_by_id",
       "arguments": {
         "custom_object_type_identifier": "Order",
         "custom_object_instance_id": "custom_object_instance-1",
@@ -9664,7 +9749,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getDataExport:get_data_export",
@@ -9697,7 +9783,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getDownloadReportingData:get_download_reporting_data",
@@ -9731,7 +9818,8 @@
         "expected": null,
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getDownloadReportingData:get_download_reporting_data:404",
@@ -9775,7 +9863,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getDynamicContent:get_dynamic_content",
@@ -9846,7 +9935,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getDynamicContent:get_dynamic_content:401",
@@ -9884,7 +9974,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getExternalPage:get_external_page",
@@ -9929,7 +10020,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getExternalPage:get_external_page:401",
@@ -9967,7 +10059,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getIpAllowlist:get_ip_allowlist",
@@ -9999,7 +10092,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getIpAllowlist:get_ip_allowlist:401",
@@ -10034,7 +10128,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getMacro:get_macro",
@@ -10079,7 +10174,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getMacro:get_macro:401",
@@ -10117,7 +10213,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getOfficeHoursException:get_office_hours_exception",
@@ -10159,7 +10256,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getOfficeHoursException:get_office_hours_exception:401",
@@ -10200,7 +10298,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getOfficeHoursSchedule:get_office_hours_schedule",
@@ -10243,7 +10342,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getOfficeHoursSchedule:get_office_hours_schedule:401",
@@ -10281,7 +10381,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getReportingData:get_reporting_data",
@@ -10320,7 +10421,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getReportingData:get_reporting_data:404",
@@ -10364,7 +10466,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getTeamMetrics:get_team_metrics",
@@ -10413,7 +10516,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getTeamMetrics:get_team_metrics:401",
@@ -10454,7 +10558,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getTicket:get_ticket",
@@ -10560,7 +10665,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getTicket:get_ticket:401",
@@ -10598,7 +10704,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getTicketType:get_ticket_type",
@@ -10673,7 +10780,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getTicketType:get_ticket_type:401",
@@ -10711,7 +10819,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getWhatsAppMessageStatus:get_whats_app_message_status",
@@ -10779,7 +10888,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "getWhatsAppMessageStatus:get_whats_app_message_status:401",
@@ -10823,7 +10933,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "identifyAdmin:identify_admin",
@@ -10868,7 +10979,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "jobsStatus:jobs_status",
@@ -10903,7 +11015,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "jobsStatus:jobs_status:401",
@@ -10941,7 +11054,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "linkTicketsConversation:link_tickets_conversation",
@@ -11162,7 +11276,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listActivityLogEventTypes:list_activity_log_event_types:401",
@@ -11197,7 +11312,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listActivityLogs:list_activity_logs",
@@ -11271,7 +11387,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listActivityLogs:list_activity_logs:401",
@@ -11312,7 +11429,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listAdmins:list_admins",
@@ -11354,7 +11472,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listAdmins:list_admins:401",
@@ -11392,7 +11511,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listAllCollections:list_all_collections",
@@ -11454,7 +11574,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listAllCollections:list_all_collections:401",
@@ -11489,7 +11610,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listAllCompanies:list_all_companies",
@@ -11558,7 +11680,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listAllCompanies:list_all_companies:401",
@@ -11602,7 +11725,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listArticles:list_articles",
@@ -11656,7 +11780,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listArticles:list_articles:401",
@@ -11691,7 +11816,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listArticleVersions:list_article_versions",
@@ -11765,7 +11891,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listArticleVersions:list_article_versions:400",
@@ -11812,7 +11939,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ListAttachedContacts:list_attached_contacts",
@@ -11850,7 +11978,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ListAttachedContacts:list_attached_contacts:401",
@@ -11888,7 +12017,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listAudiences:list_audiences",
@@ -11973,7 +12103,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listAudiences:list_audiences:401",
@@ -12014,7 +12145,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listAwayStatusReasons:list_away_status_reasons",
@@ -12053,7 +12185,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listAwayStatusReasons:list_away_status_reasons:401",
@@ -12088,7 +12221,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listBrands:list_brands",
@@ -12137,7 +12271,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listBrands:list_brands:401",
@@ -12173,7 +12308,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listCalls:list_calls",
@@ -12214,7 +12350,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listCalls:list_calls:401",
@@ -12255,7 +12392,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listCallsWithTranscripts:list_calls_with_transcripts",
@@ -12372,7 +12510,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listCompaniesAttachedSegments:list_companies_attached_segments:401",
@@ -12410,7 +12549,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listCompanyNotes:list_company_notes",
@@ -12472,7 +12612,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listCompanyNotes:list_company_notes:404",
@@ -12510,7 +12651,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ListContactActivities:list_contact_activities",
@@ -12599,7 +12741,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ListContactActivities:list_contact_activities:401",
@@ -12640,7 +12783,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContactBanners:list_contact_banners",
@@ -12685,7 +12829,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContactBanners:list_contact_banners:404",
@@ -12723,7 +12868,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ListContactMergeHistory:list_contact_merge_history",
@@ -12772,7 +12918,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ListContactMergeHistory:list_contact_merge_history:401",
@@ -12819,7 +12966,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ListContacts:list_contacts",
@@ -12857,7 +13005,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ListContacts:list_contacts:401",
@@ -12895,7 +13044,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContactsCompanies:list_contacts_companies",
@@ -12933,7 +13083,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContactsCompanies:list_contacts_companies:401",
@@ -12971,7 +13122,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContactsSegments:list_contacts_segments",
@@ -13011,7 +13163,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContactsSegments:list_contacts_segments:401",
@@ -13049,7 +13202,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContactsSubscriptions:list_contacts_subscriptions",
@@ -13123,7 +13277,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContactsSubscriptions:list_contacts_subscriptions:401",
@@ -13161,7 +13316,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContactsTags:list_contacts_tags",
@@ -13203,7 +13359,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContactsTags:list_contacts_tags:401",
@@ -13241,7 +13398,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContentImportSources:list_content_import_sources",
@@ -13310,7 +13468,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContentImportSources:list_content_import_sources:401",
@@ -13345,7 +13504,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listContentSnippets:list_content_snippets",
@@ -13408,7 +13568,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listConversationAttributes:list_conversation_attributes",
@@ -13501,7 +13662,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listConversationAttributes:list_conversation_attributes:401",
@@ -13539,7 +13701,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listConversations:list_conversations",
@@ -13646,7 +13809,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listConversations:list_conversations:401",
@@ -13693,7 +13857,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listCustomObjectInstances:list_custom_object_instances",
@@ -13773,7 +13938,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listCustomObjectInstances:list_custom_object_instances:401",
@@ -13826,7 +13992,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDataAttributes:list_data_attributes",
@@ -14103,7 +14270,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDataAttributes:list_data_attributes:401",
@@ -14144,7 +14312,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDataConnectorExecutionResults:list_data_connector_execution_results",
@@ -14230,7 +14399,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDataConnectorExecutionResults:list_data_connector_execution_results:400",
@@ -14289,7 +14459,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDataConnectors:list_data_connectors",
@@ -14345,7 +14516,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDataConnectors:list_data_connectors:400",
@@ -14386,7 +14558,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDataConnectorVersions:list_data_connector_versions",
@@ -14500,7 +14673,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDataConnectorVersions:list_data_connector_versions:400",
@@ -14544,7 +14718,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDataEvents:list_data_events",
@@ -14586,7 +14761,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDataEvents:list_data_events:401",
@@ -14632,7 +14808,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDeletedContacts:list_deleted_contacts",
@@ -14702,7 +14879,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDeletedContacts:list_deleted_contacts:400",
@@ -14743,7 +14921,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDeletedConversationIds:list_deleted_conversation_ids",
@@ -14801,7 +14980,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDeletedConversationIds:list_deleted_conversation_ids:400",
@@ -14845,7 +15025,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDynamicContents:list_dynamic_contents",
@@ -14907,7 +15088,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listDynamicContents:list_dynamic_contents:401",
@@ -14948,7 +15130,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listEmails:list_emails",
@@ -15001,7 +15184,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listEmails:list_emails:401",
@@ -15037,7 +15221,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listExternalPages:list_external_pages",
@@ -15127,7 +15312,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listExternalPages:list_external_pages:401",
@@ -15162,7 +15348,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listFinCapabilities:list_fin_capabilities",
@@ -15268,7 +15455,7 @@
         "folders"
       ],
       "mode": "normal",
-      "owner": "folders",
+      "owner": "folders._folders",
       "arguments": {
         "intercom_version": "2.17",
         "page": 1,
@@ -15313,7 +15500,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listFolders:list_folders:401",
@@ -15323,7 +15511,7 @@
         "folders"
       ],
       "mode": "normal",
-      "owner": "folders",
+      "owner": "folders._folders",
       "arguments": {
         "intercom_version": "2.17",
         "page": 1,
@@ -15358,7 +15546,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listGetDatasets:list_get_datasets",
@@ -15400,7 +15589,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listHandlingEvents:list_handling_events",
@@ -15452,7 +15642,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listHandlingEvents:list_handling_events:401",
@@ -15491,7 +15682,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listHelpCenterRedirects:list_help_center_redirects",
@@ -15547,7 +15739,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listHelpCenterRedirects:list_help_center_redirects:401",
@@ -15591,7 +15784,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listHelpCenters:list_help_centers",
@@ -15601,7 +15795,7 @@
         "helpCenter"
       ],
       "mode": "normal",
-      "owner": "help_center._retrieve_help_center",
+      "owner": "help_center._delete_help_center_redirect",
       "arguments": {
         "intercom_version": "2.17"
       },
@@ -15619,7 +15813,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listHelpCenters:list_help_centers:401",
@@ -15629,7 +15824,7 @@
         "helpCenter"
       ],
       "mode": "normal",
-      "owner": "help_center._retrieve_help_center",
+      "owner": "help_center._delete_help_center_redirect",
       "arguments": {
         "intercom_version": "2.17"
       },
@@ -15654,7 +15849,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listHitlEvents:list_hitl_events",
@@ -15759,7 +15955,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listHitlEvents:list_hitl_events:401",
@@ -15798,7 +15995,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listInternalArticles:list_internal_articles",
@@ -15842,7 +16040,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listInternalArticles:list_internal_articles:401",
@@ -15877,7 +16076,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listLiveNewsfeedItems:list_live_newsfeed_items",
@@ -15915,7 +16115,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listLiveNewsfeedItems:list_live_newsfeed_items:401",
@@ -15953,7 +16154,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listMacros:list_macros",
@@ -16030,7 +16232,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listMacros:list_macros:400",
@@ -16074,7 +16277,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listNewsfeeds:list_newsfeeds",
@@ -16124,7 +16328,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listNewsfeeds:list_newsfeeds:401",
@@ -16159,7 +16364,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listNewsItems:list_news_items",
@@ -16237,7 +16443,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listNewsItems:list_news_items:401",
@@ -16272,7 +16479,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listNotes:list_notes",
@@ -16366,7 +16574,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listNotes:list_notes:404",
@@ -16404,7 +16613,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listOfficeHoursExceptions:list_office_hours_exceptions",
@@ -16466,7 +16676,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listOfficeHoursExceptions:list_office_hours_exceptions:401",
@@ -16504,7 +16715,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listOfficeHoursSchedules:list_office_hours_schedules",
@@ -16554,7 +16766,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listOfficeHoursSchedules:list_office_hours_schedules:401",
@@ -16589,7 +16802,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listSegments:list_segments",
@@ -16637,7 +16851,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listSegments:list_segments:401",
@@ -16675,7 +16890,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listSideConversations:list_side_conversations",
@@ -16740,7 +16956,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listSideConversations:list_side_conversations:401",
@@ -16785,7 +17002,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listSubscriptionTypes:list_subscription_types",
@@ -16835,7 +17053,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listSubscriptionTypes:list_subscription_types:401",
@@ -16870,7 +17089,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listTags:list_tags",
@@ -16904,7 +17124,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listTags:list_tags:401",
@@ -16939,7 +17160,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listTeams:list_teams",
@@ -16967,7 +17189,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listTeams:list_teams:401",
@@ -17002,7 +17225,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listTicketStates:list_ticket_states",
@@ -17244,7 +17468,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listTicketStates:list_ticket_states:401",
@@ -17279,7 +17504,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listTicketTypes:list_ticket_types",
@@ -17356,7 +17582,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "listTicketTypes:list_ticket_types:401",
@@ -17391,7 +17618,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "manageConversation:manage_conversation",
@@ -18806,7 +19034,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveAdmin:retrieve_admin:401",
@@ -18844,7 +19073,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveArticle:retrieve_article",
@@ -18897,7 +19127,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveArticle:retrieve_article:401",
@@ -18935,7 +19166,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveArticleDraft:retrieve_article_draft",
@@ -18982,7 +19214,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveArticleDraft:retrieve_article_draft:401",
@@ -19020,7 +19253,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveArticleVersion:retrieve_article_version",
@@ -19069,7 +19303,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveArticleVersion:retrieve_article_version:400",
@@ -19113,7 +19348,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveAudience:retrieve_audience",
@@ -19163,7 +19399,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveAudience:retrieve_audience:401",
@@ -19201,7 +19438,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveBrand:retrieve_brand",
@@ -19238,7 +19476,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveBrand:retrieve_brand:401",
@@ -19277,7 +19516,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveCollection:retrieve_collection",
@@ -19317,7 +19557,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveCollection:retrieve_collection:401",
@@ -19355,7 +19596,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveCompaniesById:retrieve_companies_by_id",
@@ -19405,7 +19647,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveCompaniesById:retrieve_companies_by_id:401",
@@ -19443,7 +19686,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveCompany:retrieve_company",
@@ -19521,7 +19765,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveCompany:retrieve_company:401",
@@ -19574,7 +19819,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveConversation:retrieve_conversation",
@@ -19584,7 +19830,7 @@
         "conversations"
       ],
       "mode": "normal",
-      "owner": "conversations._conversations",
+      "owner": "conversations._retrieve_conversation",
       "arguments": {
         "conversation_id": 123,
         "intercom_version": "2.17",
@@ -19811,7 +20057,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveConversation:retrieve_conversation:401",
@@ -19821,7 +20068,7 @@
         "conversations"
       ],
       "mode": "normal",
-      "owner": "conversations._conversations",
+      "owner": "conversations._retrieve_conversation",
       "arguments": {
         "conversation_id": 123,
         "intercom_version": "2.17",
@@ -19861,7 +20108,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "RetrieveDataConnector:retrieve_data_connector",
@@ -19936,7 +20184,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "RetrieveDataConnector:retrieve_data_connector:400",
@@ -19977,7 +20226,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveDataConnectorVersion:retrieve_data_connector_version",
@@ -20064,7 +20314,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveDataConnectorVersion:retrieve_data_connector_version:401",
@@ -20105,7 +20356,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveEmail:retrieve_email",
@@ -20144,7 +20396,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveEmail:retrieve_email:401",
@@ -20183,7 +20436,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveFolder:retrieve_folder",
@@ -20193,7 +20447,7 @@
         "folders"
       ],
       "mode": "normal",
-      "owner": "folders",
+      "owner": "folders._folders",
       "arguments": {
         "id": 6,
         "intercom_version": "2.17"
@@ -20220,7 +20474,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveFolder:retrieve_folder:401",
@@ -20230,7 +20485,7 @@
         "folders"
       ],
       "mode": "normal",
-      "owner": "folders",
+      "owner": "folders._folders",
       "arguments": {
         "id": 6,
         "intercom_version": "2.17"
@@ -20259,7 +20514,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveHelpCenter:retrieve_help_center",
@@ -20269,7 +20525,7 @@
         "helpCenter"
       ],
       "mode": "normal",
-      "owner": "help_center._retrieve_help_center",
+      "owner": "help_center._delete_help_center_redirect",
       "arguments": {
         "help_center_id": 123,
         "intercom_version": "2.17"
@@ -20297,7 +20553,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveHelpCenter:retrieve_help_center:401",
@@ -20307,7 +20564,7 @@
         "helpCenter"
       ],
       "mode": "normal",
-      "owner": "help_center._retrieve_help_center",
+      "owner": "help_center._delete_help_center_redirect",
       "arguments": {
         "help_center_id": 123,
         "intercom_version": "2.17"
@@ -20335,7 +20592,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveHelpCenterRedirect:retrieve_help_center_redirect",
@@ -20376,7 +20634,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveHelpCenterRedirect:retrieve_help_center_redirect:401",
@@ -20417,7 +20676,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveInternalArticle:retrieve_internal_article",
@@ -20451,7 +20711,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveInternalArticle:retrieve_internal_article:401",
@@ -20489,7 +20750,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveNewsfeed:retrieve_newsfeed",
@@ -20523,7 +20785,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveNewsfeed:retrieve_newsfeed:401",
@@ -20561,7 +20824,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveNewsItem:retrieve_news_item",
@@ -20614,7 +20878,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveNewsItem:retrieve_news_item:401",
@@ -20652,7 +20917,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveNote:retrieve_note",
@@ -20697,7 +20963,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveNote:retrieve_note:401",
@@ -20735,7 +21002,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveSegment:retrieve_segment",
@@ -20770,7 +21038,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveSegment:retrieve_segment:401",
@@ -20808,7 +21077,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveTeam:retrieve_team",
@@ -20843,7 +21113,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveTeam:retrieve_team:401",
@@ -20881,7 +21152,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveVisitorWithUserId:retrieve_visitor_with_user_id",
@@ -20957,7 +21229,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "retrieveVisitorWithUserId:retrieve_visitor_with_user_id:401",
@@ -20995,7 +21268,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "RetrieveWhatsAppMessageStatus:retrieve_whats_app_message_status",
@@ -21031,7 +21305,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "RetrieveWhatsAppMessageStatus:retrieve_whats_app_message_status:401",
@@ -21069,7 +21344,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "runFinProcedure:run_fin_procedure",
@@ -21241,7 +21517,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "scrollOverAllCompanies:scroll_over_all_companies:401",
@@ -21279,7 +21556,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "searchActivityLogs:search_activity_logs",
@@ -21473,7 +21751,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "searchArticles:search_articles:401",
@@ -21520,7 +21799,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "searchCompanies:search_companies",
@@ -21772,7 +22052,7 @@
         "content"
       ],
       "mode": "normal",
-      "owner": "content",
+      "owner": "content._search",
       "arguments": {
         "intercom_version": "2.17",
         "query": "billing",
@@ -21915,7 +22195,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "searchContent:search_content:401",
@@ -21925,7 +22206,7 @@
         "content"
       ],
       "mode": "normal",
-      "owner": "content",
+      "owner": "content._search",
       "arguments": {
         "intercom_version": "2.17",
         "query": "billing",
@@ -22026,7 +22307,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "searchConversations:search_conversations",
@@ -22194,7 +22476,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "searchInternalArticles:search_internal_articles:401",
@@ -22232,7 +22515,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "searchTickets:search_tickets",
@@ -22505,7 +22789,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ShowBulkUpdateContactsJob:show_bulk_update_contacts_job:401",
@@ -22543,7 +22828,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "showCall:show_call",
@@ -22591,7 +22877,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "showCall:show_call:401",
@@ -22629,7 +22916,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "showCallTranscript:show_call_transcript",
@@ -22657,7 +22945,8 @@
         "expected": "[00:00:03] Teammate 1: \"Hello, thanks for calling. How can I help today?\"\n[00:00:09] User: \"I need help recovering access to my account.\"\n[00:00:15] Teammate 1: \"I can help with that. For security, I’ll ask a few generic verification questions.\"\n[00:00:22] User: \"Okay.\"\n[00:00:28] Teammate 1: \"Please confirm general details on the account (no sensitive data over this call).\"\n[00:00:35] User: \"I can provide non-sensitive info.\"\n[00:00:41] Teammate 1: \"Thank you. I’ll initiate a standard account recovery process and send the next steps.\"\n[00:00:48] User: \"Great, thanks.\"\n[00:00:53] Teammate 1: \"You should receive a message shortly with instructions to complete recovery.\"",
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "showCallTranscript:show_call_transcript:404",
@@ -22695,7 +22984,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ShowContact:show_contact",
@@ -22795,7 +23085,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ShowContact:show_contact:401",
@@ -22836,7 +23127,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ShowContactByExternalId:show_contact_by_external_id",
@@ -22936,7 +23228,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "ShowContactByExternalId:show_contact_by_external_id:401",
@@ -22977,7 +23270,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "showDataConnectorExecutionResult:show_data_connector_execution_result",
@@ -23024,7 +23318,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "showDataConnectorExecutionResult:show_data_connector_execution_result:401",
@@ -23065,7 +23360,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "stageArticleDraft:stage_article_draft",
@@ -23486,7 +23782,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "unlinkTicketConversation:unlink_ticket_conversation",
@@ -23555,7 +23852,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "unlinkTicketConversation:unlink_ticket_conversation:400",
@@ -23596,7 +23894,8 @@
         },
         "byteLength": 0
       },
-      "fileFields": []
+      "fileFields": [],
+      "fileFieldsBase64": true
     },
     {
       "id": "updateArticle:update_article",
@@ -24570,7 +24869,7 @@
         "conversations"
       ],
       "mode": "normal",
-      "owner": "conversations._update_conversation",
+      "owner": "conversations._retrieve_conversation",
       "arguments": {
         "conversation_id": 123,
         "intercom_version": "2.17",
@@ -24728,7 +25027,7 @@
         "conversations"
       ],
       "mode": "normal",
-      "owner": "conversations._update_conversation",
+      "owner": "conversations._retrieve_conversation",
       "arguments": {
         "conversation_id": 123,
         "intercom_version": "2.17",
@@ -25118,7 +25417,7 @@
         "dataConnectors"
       ],
       "mode": "normal",
-      "owner": "data_connectors._update_data_connector",
+      "owner": "data_connectors._delete_data_connector",
       "arguments": {
         "id": "12345",
         "intercom_version": "2.17",
@@ -25229,7 +25528,7 @@
         "dataConnectors"
       ],
       "mode": "normal",
-      "owner": "data_connectors._update_data_connector",
+      "owner": "data_connectors._delete_data_connector",
       "arguments": {
         "id": "12345",
         "intercom_version": "2.17",
@@ -25728,7 +26027,7 @@
         "folders"
       ],
       "mode": "normal",
-      "owner": "folders",
+      "owner": "folders._folders",
       "arguments": {
         "id": 6,
         "folder": {
@@ -25772,7 +26071,7 @@
         "folders"
       ],
       "mode": "normal",
-      "owner": "folders",
+      "owner": "folders._folders",
       "arguments": {
         "id": 6,
         "folder": {

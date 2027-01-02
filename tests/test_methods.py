@@ -18,7 +18,8 @@ from typing import Any
 import pytest
 
 import octridev_intercom as sdk
-from octridev_intercom.errors import SdkHttpError, SdkResponseDecodeError
+from octridev_intercom import types as sdk_types, wire as sdk_wire
+from octridev_intercom.errors import SdkHttpError, SdkResponseDecodeError, SdkValidationError
 from octridev_intercom.wire import to_wire
 
 CASES = json.loads(
@@ -135,7 +136,8 @@ def _params_class(function: Any, parameter: inspect.Parameter) -> Any:
         return None
     module = sys.modules[getattr(function, "func", function).__module__]
     candidate = getattr(module, parameter.annotation.split(" | ")[0], None)
-    return candidate if isinstance(candidate, type) else None
+    declared_here = getattr(candidate, "__module__", None) == module.__name__
+    return candidate if isinstance(candidate, type) and declared_here else None
 
 
 def _params(params_class: Any, arguments: dict[str, Any]) -> Any:
@@ -159,7 +161,36 @@ def _params(params_class: Any, arguments: dict[str, Any]) -> Any:
             values[name] = arguments[exact[0]]
         elif _normalize_name(name) in by_name:
             values[name] = by_name[_normalize_name(name)]
+    annotations = params_class.__annotations__
+    values = {name: _models(annotations.get(name), value) for name, value in values.items()}
     return getattr(params_class, "model_construct", params_class)(**values)
+
+
+def _models(annotation: Any, value: Any) -> Any:
+    # A value as the models a caller builds of it, so that their own names are
+    # sent. An example that breaks its schema goes out as it is.
+    if not isinstance(annotation, str):
+        return value
+    names = annotation.split(" | ")
+    if names[0].startswith("list[") and isinstance(value, list):
+        return [_models(names[0][5:-1], item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    built = [model for name in names if (model := _model(name, value)) is not None]
+    # Of several models the one that knows most of the value.
+    return max(built, key=lambda model: len(getattr(model, "model_fields_set", ())), default=value)
+
+
+def _model(name: str, value: dict[str, Any]) -> Any:
+    model = getattr(sdk_types, name, None)
+    if model is None:
+        return None
+    try:
+        if hasattr(model, "model_validate"):
+            return model.model_validate(value)
+        return sdk_wire.from_wire(value, name) if hasattr(sdk_wire, "from_wire") else None
+    except (ValueError, SdkValidationError):
+        return None
 
 
 def _wire_keyed(function: Any, value: Any) -> Any:
@@ -254,6 +285,7 @@ async def _invoke(case: dict[str, Any]) -> Any:
             value = arguments.get(case["argumentOrder"][min(index, len(case["argumentOrder"]) - 1)])
         if parameter.annotation == "bytes" and not isinstance(value, bytes):
             value = _body_as("bytes", value)
+        value = _models(parameter.annotation, value)
         if parameter.kind is inspect.Parameter.POSITIONAL_ONLY:
             positional.append(value)
         else:
@@ -277,7 +309,7 @@ async def test_generated_method_reaches_mock_and_decodes_response(
         pytest.skip("run ./scripts/test to start the generated mock server")
     response = case["response"]
     if response["kind"] == "error":
-        sdk.configure_client(base_url=f"{base_url}/__mockStatus/{response['status']}")
+        sdk.configure_client(base_url=f"{base_url}/__example/__mockStatus/{response['status']}")
         with pytest.raises(SdkHttpError) as raised:
             await _invoke(case)
         assert raised.value.status_code == response["status"]
@@ -285,7 +317,7 @@ async def test_generated_method_reaches_mock_and_decodes_response(
             f"{case['methodName']} error data {raised.value.data!r}, expected {response['expected']!r}"
         )
         return
-    sdk.configure_client(base_url=base_url)
+    sdk.configure_client(base_url=f"{base_url}/__example")
     if response["kind"] == "rejected":
         with pytest.raises(SdkResponseDecodeError):
             await _invoke(case)

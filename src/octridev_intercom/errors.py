@@ -179,6 +179,7 @@ class SdkHttpError(SdkError):
         headers: Mapping[str, str],
         request_id: str | None = None,
         data: object | None = None,
+        advice: str | None = None,
     ):
         message = f"HTTP {status_code}"
         if status_text:
@@ -186,6 +187,8 @@ class SdkHttpError(SdkError):
         detail = _error_detail(body, headers)
         if detail:
             message = f"{message}: {detail}"
+        if advice:
+            message = f"{message.removesuffix('.')}. {advice}"
         super().__init__(message)
         self.status_code = status_code
         self.status_text = status_text
@@ -210,6 +213,7 @@ class SdkHttpError(SdkError):
         headers: Mapping[str, str],
         request_id: str | None = None,
         errors: Mapping[str, Any] | None = None,
+        advice: str | None = None,
     ) -> SdkHttpError:
         """Builds the status-specific subclass, or the base class for other statuses.
 
@@ -227,7 +231,7 @@ class SdkHttpError(SdkError):
             and isinstance(body.get("request_id"), str)
         ):
             request_id = body["request_id"]
-        error = error_class(status_code, status_text, body, headers, request_id)
+        error = error_class(status_code, status_text, body, headers, request_id, advice=advice)
         table = errors or {}
         status = str(status_code)
         model = table.get(status) or table.get(f"{status[0]}XX") or table.get("default")
