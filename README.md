@@ -24,7 +24,7 @@ from octridev_intercom import ClientConfig, ClientAuthConfig, Intercom
 config = ClientConfig(
     # Optional: replaces the default server and any server an operation declares.
     base_url="https://api.intercom.io",
-    auth=ClientAuthConfig(bearer_auth=os.environ["INTERCOM_TOKEN"]),
+    auth=ClientAuthConfig(bearer_auth=os.environ["INTERCOM_API_KEY"]),
 )
 client = Intercom(config)
 result = client.contacts.list()
@@ -35,6 +35,8 @@ print(result)
 
 Keep credentials outside source control. The quickstart reads them from the environment and the client applies them to every request.
 
+When you pass no credential at all, the client reads `INTERCOM_API_KEY` from the environment.
+
 | Scheme | ClientAuthConfig field | Sent as |
 | --- | --- | --- |
 | bearerAuth | `bearer_auth` | `Authorization: Bearer …` |
@@ -44,7 +46,7 @@ Keep credentials outside source control. The quickstart reads them from the envi
 - Base URL: `https://api.intercom.io`.
 - Transport: httpx.
 - Timeout: 30,000 ms per attempt.
-- Retries: up to 3 attempts for status codes `408`, `425`, `429`, `500`, `502`, `503`, `504`, with 500–8,000 ms backoff. Only `GET`, `HEAD`, `PUT`, `DELETE` and `OPTIONS` requests retry on every listed status; other methods, such as `POST` and `PATCH`, retry only on `429` and `503`.
+- Retries: up to 3 attempts for status codes `408`, `425`, `429`, `500`, `502`, `503`, `504`, with 500–60,000 ms backoff. A `Retry-After` header is waited for up to 60 seconds; when the API asks for more, the error comes at once. Only `GET`, `HEAD`, `PUT`, `DELETE` and `OPTIONS` requests retry on every listed status; other methods, such as `POST` and `PATCH`, retry only on `429` and `503`.
 - Idempotency: enabled for `POST`, `PATCH` using `Idempotency-Key`.
 - Error telemetry: off. This build has no reporting endpoint and sends no error reports.
 
@@ -59,7 +61,7 @@ They use the `client` of the quickstart.
 The method with `_paginated` in its name asks for the next page when it needs one. A plain list call gives one page, and a loop over it runs over its items.
 
 ```python
-for item in client.audiences.list_paginated():
+for item in client.macros.list_paginated():
     print(item)
 ```
 
@@ -141,7 +143,7 @@ An operation that declares error models also defines `<Operation>Error` beside i
 
 ## Pagination
 
-4 operations expose generated pagination helpers. Each operation has a `_paginated` async-iterator companion that yields items rather than page envelopes.
+21 operations expose generated pagination helpers. Each operation has a `_paginated` async-iterator companion that yields items rather than page envelopes.
 
 Pagination follows the cursor, offset, page-number, or next-URL contract declared by the OpenAPI operation. It stops when the API signals completion and does not prefetch the entire collection.
 
@@ -152,6 +154,16 @@ Pagination follows the cursor, offset, page-number, or next-URL contract declare
 - Component schemas can choose a nested model folder with `x-octri-sdk-tags: ["Billing/Invoices"]`; the first tag owns the model and `/` creates nesting. This specification assigns 95 models explicitly.
 - [`sdk-manifest.json`](sdk-manifest.json) is the language-neutral public API index: operations, request/response modes, model properties, enum values, and generation settings.
 - Public barrel/module exports are the compatibility boundary. Import public model names from those exports; internal domain filenames may evolve without changing model names.
+
+## Command-line client
+
+This build includes the generated CLI. Run:
+
+```sh
+octridev-intercom-cli --help
+```
+
+A list prints one page, a stream each event as it comes, and `--output-file` saves a download. Use the typed library for complex request bodies.
 
 ## Links
 

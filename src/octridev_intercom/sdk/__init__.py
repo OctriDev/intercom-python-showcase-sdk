@@ -88,7 +88,8 @@ class _IntercomBase(SdkNamespace):
 
 
 class Intercom(_IntercomBase):
-    def __init__(self, config: ClientConfig) -> None:
+    def __init__(self, config: ClientConfig | None = None) -> None:
+        config = config or ClientConfig()
         super().__init__(config)
         self.admins = _AdminsNamespace(config)
         self.macros = _MacrosNamespace(config)
@@ -137,7 +138,8 @@ class Intercom(_IntercomBase):
 
 
 class AsyncIntercom(_IntercomBase):
-    def __init__(self, config: ClientConfig) -> None:
+    def __init__(self, config: ClientConfig | None = None) -> None:
+        config = config or ClientConfig()
         super().__init__(config)
         self.admins = _AsyncAdminsNamespace(config)
         self.macros = _AsyncMacrosNamespace(config)

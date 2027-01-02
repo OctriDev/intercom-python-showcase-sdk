@@ -10,6 +10,10 @@ from ..methods.macros import (
     get_macro_raw_sync,
     get_macro_sync,
     list_macros,
+    list_macros_pages,
+    list_macros_pages_sync,
+    list_macros_paginated,
+    list_macros_paginated_sync,
     list_macros_raw,
     list_macros_raw_sync,
     list_macros_sync,
@@ -24,6 +28,8 @@ class _MacrosNamespaceWithRawResponse(SdkNamespace):
 class _MacrosNamespace(SdkNamespace):
     get = get_macro_sync
     list = list_macros_sync
+    list_paginated = list_macros_paginated_sync
+    list_pages = list_macros_pages_sync
 
     def __init__(self, config: ClientConfig) -> None:
         super().__init__(config)
@@ -38,6 +44,8 @@ class _AsyncMacrosNamespaceWithRawResponse(SdkNamespace):
 class _AsyncMacrosNamespace(SdkNamespace):
     get = get_macro
     list = list_macros
+    list_paginated = list_macros_paginated
+    list_pages = list_macros_pages
 
     def __init__(self, config: ClientConfig) -> None:
         super().__init__(config)

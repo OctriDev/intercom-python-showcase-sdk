@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,10 +11,10 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     encode_path_segment,
     sdk_request,
     sdk_request_sync,
-    sdk_resource,
     serialize_headers,
     serialize_query,
 )
@@ -204,9 +205,7 @@ async def list_macros_raw(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp, lambda response: sdk_resource(read_response(response.data, MacroList), response.data)
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, MacroList))
 
 
 def list_macros_sync(
@@ -278,9 +277,162 @@ def list_macros_raw_sync(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp, lambda response: sdk_resource(read_response(response.data, MacroList), response.data)
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, MacroList))
+
+
+async def list_macros_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    updated_since: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[Macro | None]:
+    """Lists macros (saved replies) in the workspace, ordered by `updated_at` from newest
+    to oldest. Use `starting_after` with the cursor from the previous page to continue
+    through the results, and use `updated_since` to filter by update time.
+
+    You can fetch a list of all macros (saved replies) in your workspace for use in
+    automating responses. The macros are returned in descending order by updated_at.
+    **Pagination** This endpoint uses cursor-based pagination via the `starting_after`
+    parameter. The cursor is a Base64-encoded JSON array containing `[updated_at, id]`
+    of the last item from the previous page. **Placeholder Transformation** The API
+    transforms Intercom placeholders to a more standard XML-like format: - From:
+    `{{user.name | fallback: 'there'}}` - To: `<attribute key="user.name"
+    default="there"/>`
+
+    Args:
+        per_page: The number of results per page
+        starting_after: Base64-encoded cursor containing [updated_at, id] for pagination
+        updated_since: Unix timestamp to filter macros updated after this time
+    """
+    _cursor = starting_after
+    while True:
+        _page = await list_macros(
+            _client_config,
+            per_page,
+            _cursor,
+            updated_since,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Macro | None] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+async def list_macros_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    updated_since: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[MacroList, Macro | None]]:
+    _cursor = starting_after
+    while True:
+        _page = await list_macros(
+            _client_config,
+            per_page,
+            _cursor,
+            updated_since,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Macro | None] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
+
+
+def list_macros_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    updated_since: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[Macro | None]:
+    """Lists macros (saved replies) in the workspace, ordered by `updated_at` from newest
+    to oldest. Use `starting_after` with the cursor from the previous page to continue
+    through the results, and use `updated_since` to filter by update time.
+
+    You can fetch a list of all macros (saved replies) in your workspace for use in
+    automating responses. The macros are returned in descending order by updated_at.
+    **Pagination** This endpoint uses cursor-based pagination via the `starting_after`
+    parameter. The cursor is a Base64-encoded JSON array containing `[updated_at, id]`
+    of the last item from the previous page. **Placeholder Transformation** The API
+    transforms Intercom placeholders to a more standard XML-like format: - From:
+    `{{user.name | fallback: 'there'}}` - To: `<attribute key="user.name"
+    default="there"/>`
+
+    Args:
+        per_page: The number of results per page
+        starting_after: Base64-encoded cursor containing [updated_at, id] for pagination
+        updated_since: Unix timestamp to filter macros updated after this time
+    """
+    _cursor = starting_after
+    while True:
+        _page = list_macros_sync(
+            _client_config,
+            per_page,
+            _cursor,
+            updated_since,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Macro | None] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        yield from _items
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+def list_macros_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    updated_since: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[MacroList, Macro | None]]:
+    _cursor = starting_after
+    while True:
+        _page = list_macros_sync(
+            _client_config,
+            per_page,
+            _cursor,
+            updated_since,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Macro | None] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
 
 
 __all__ = [
@@ -291,6 +443,10 @@ __all__ = [
     "get_macro_raw_sync",
     "get_macro_sync",
     "list_macros",
+    "list_macros_pages",
+    "list_macros_pages_sync",
+    "list_macros_paginated",
+    "list_macros_paginated_sync",
     "list_macros_raw",
     "list_macros_raw_sync",
     "list_macros_sync",

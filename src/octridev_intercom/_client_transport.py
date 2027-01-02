@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json as _json
+import os
 import random
 import re
 import time
@@ -26,10 +27,12 @@ from ._client_config import (
     _IDEMPOTENT_METHODS,
     _JSON_FILE_FIELDS,
     _MAX_REDIRECTS,
+    _MAX_RETRY_AFTER_S,
     _OPERATION_SERVERS,
     _REDIRECT_STATUSES,
     _REQUEST_ID_HEADERS,
     _STREAM_SELECTORS,
+    ClientAuthConfig,
     ClientConfig,
     Middleware,
     MultipartPart,
@@ -68,16 +71,34 @@ def _apply_default_headers(headers: dict[str, str]) -> None:
         headers["User-Agent"] = "octridev_intercom/1.0.0"
 
 
+def _environment_auth(headers: dict[str, str]) -> ClientAuthConfig:
+    """The credentials in the environment variables this API names, with ``headers``."""
+    return ClientAuthConfig(
+        bearer_auth=os.environ.get("INTERCOM_API_KEY") or None,
+        headers=headers,
+    )
+
+
+def _auth_for(config: ClientConfig, call_headers: Mapping[str, str]) -> ClientAuthConfig:
+    """What the caller configured, or what the environment holds when they gave no
+    credential at all, neither to the client nor to this call."""
+    auth = config.auth or ClientAuthConfig()
+    sent = {name.lower() for name in (*auth.headers, *call_headers)} - {"cookie"}
+    given = any(value for name, value in vars(auth).items() if name != "headers")
+    if given or not _CREDENTIAL_HEADERS.isdisjoint(sent):
+        return auth
+    return _environment_auth(auth.headers)
+
+
 async def _apply_auth(
     config: ClientConfig,
     headers: dict[str, str],
     query: dict[str, str],
     operation_id: str,
+    call_headers: Mapping[str, str],
 ) -> None:
-    auth = config.auth
+    auth = _auth_for(config, call_headers)
 
-    if auth is None:
-        return
     headers.update(auth.headers)
 
     if auth.bearer_auth:
@@ -89,12 +110,11 @@ def _apply_auth_sync(
     headers: dict[str, str],
     query: dict[str, str],
     operation_id: str,
+    call_headers: Mapping[str, str],
 ) -> None:
     """Sync variant of :func:`_apply_auth` used by ``*_sync`` method paths."""
-    auth = config.auth
+    auth = _auth_for(config, call_headers)
 
-    if auth is None:
-        return
     headers.update(auth.headers)
 
     if auth.bearer_auth:
@@ -149,6 +169,18 @@ def _without_credential_headers(headers: dict[str, str]) -> dict[str, str]:
     return {
         name: value for name, value in headers.items() if name.lower() not in _CREDENTIAL_HEADERS
     }
+
+
+def _credential_advice(
+    status: int, headers: Mapping[str, str], params: Mapping[str, Any]
+) -> str | None:
+    """What to set when the API refuses a request that carried no credential."""
+    signed = _CREDENTIAL_HEADERS.intersection(map(str.lower, headers)) or (
+        _CREDENTIAL_QUERY.intersection(params)
+    )
+    if signed or status not in (401, 403):
+        return None
+    return "The request carried no credential. Set auth.bearer_auth, or INTERCOM_API_KEY in the environment."
 
 
 def _without_credential_query(url: str) -> str:
@@ -381,33 +413,37 @@ def _request_id(headers: httpx.Headers) -> str | None:
     return None
 
 
-def _should_retry_status(method: str, status: int, retry_on: tuple[int, ...]) -> bool:
-    if status not in retry_on:
-        return False
-    if method in _IDEMPOTENT_METHODS:
-        return True
-    return status in _ALWAYS_RETRYABLE_STATUSES
-
-
 _IDEMPOTENCY_KEY_OPERATIONS: frozenset[str] = frozenset()
 
 
 def _may_repeat_request(method: str, operation_id: str, key: str | None) -> bool:
-    # A lost response may follow an applied request, so a non-idempotent method is
-    # repeated only with a key sent to an operation that declares the server
-    # deduplicates on it.
+    # A lost response or a failed gateway may follow an applied request, so a
+    # non-idempotent method is repeated only with a key sent to an operation that
+    # declares the server deduplicates on it.
     if method in _IDEMPOTENT_METHODS:
         return True
     return key is not None and operation_id in _IDEMPOTENCY_KEY_OPERATIONS
 
 
-def _compute_backoff(retry: RetryConfig, attempt: int, retry_after: str | None) -> float:
-    asked = retry_after_seconds(retry_after)
-    if asked is not None:
-        return min(asked, retry.max_backoff_ms / 1000)
+def _compute_backoff(retry: RetryConfig, attempt: int) -> float:
     base_ms = retry.backoff_ms * (2 ** (attempt - 1))
     jitter_ms = random.random() * retry.backoff_ms
     return min((base_ms + jitter_ms) / 1000, retry.max_backoff_ms / 1000)
+
+
+def _retry_delay(
+    retry: RetryConfig, attempt: int, response: SdkResponse[Any], *, repeatable: bool
+) -> float | None:
+    """Seconds to wait before a failed response is asked for again, or None when it is final."""
+    status = response.status_code
+    if attempt >= retry.max_attempts or status not in retry.retry_on:
+        return None
+    if not repeatable and status not in _ALWAYS_RETRYABLE_STATUSES:
+        return None
+    asked = retry_after_seconds(response.headers.get("retry-after"))
+    if not asked:
+        return _compute_backoff(retry, attempt)
+    return asked if asked <= max(_MAX_RETRY_AFTER_S, retry.max_backoff_ms / 1000) else None
 
 
 def _parse_response_body(response: httpx.Response, decoder: str = "auto") -> Any:
@@ -550,6 +586,7 @@ async def sdk_request(
     # One idempotency key for the request — reused across all retries.
     retry, timeout_s, key = _call_policy(cfg, method, idempotency_key, options, extra_headers)
     idem = cfg.idempotency
+    repeatable = _may_repeat_request(method, operation_id, key)
 
     dispatch = _compose_middleware(cfg.middleware, _core_transport(cfg))
 
@@ -561,7 +598,7 @@ async def sdk_request(
             headers.update(extra_headers)
         # After the operation's headers, so an apiKey cookie joins its cookies.
         if not foreign:
-            await _apply_auth(cfg, headers, extra_query, operation_id)
+            await _apply_auth(cfg, headers, extra_query, operation_id, options.get("headers", {}))
         elif cfg.auth is not None:
             headers.update(cfg.auth.headers)
         headers.update(options.get("headers", {}))
@@ -598,8 +635,8 @@ async def sdk_request(
             response = await dispatch(request)
         except httpx.TimeoutException as exc:
             last_error = exc
-            if attempt < retry.max_attempts and _may_repeat_request(method, operation_id, key):
-                await asyncio.sleep(_compute_backoff(retry, attempt, None))
+            if attempt < retry.max_attempts and repeatable:
+                await asyncio.sleep(_compute_backoff(retry, attempt))
                 continue
             timeout_error = SdkTimeoutError(
                 int((cfg.timeout_s if timeout_s is None else timeout_s) * 1000)
@@ -611,8 +648,8 @@ async def sdk_request(
             raise timeout_error from exc
         except httpx.HTTPError as exc:
             last_error = exc
-            if attempt < retry.max_attempts and _may_repeat_request(method, operation_id, key):
-                await asyncio.sleep(_compute_backoff(retry, attempt, None))
+            if attempt < retry.max_attempts and repeatable:
+                await asyncio.sleep(_compute_backoff(retry, attempt))
                 continue
             network_error = SdkNetworkError(exc)
             await _log_error(network_error, operation_id, method, path, cfg)
@@ -633,12 +670,9 @@ async def sdk_request(
             _raise_error_envelope(response, operation_id)
             return response
 
-        if attempt < retry.max_attempts and _should_retry_status(
-            method, response.status_code, retry.retry_on
-        ):
-            await asyncio.sleep(
-                _compute_backoff(retry, attempt, response.headers.get("retry-after"))
-            )
+        delay = _retry_delay(retry, attempt, response, repeatable=repeatable)
+        if delay is not None:
+            await asyncio.sleep(delay)
             continue
 
         http_error = SdkHttpError.for_status(
@@ -648,6 +682,9 @@ async def sdk_request(
             headers=response.headers,
             request_id=response.request_id,
             errors=errors,
+            advice=None
+            if foreign
+            else _credential_advice(response.status_code, request.headers, request.params or {}),
         )
         await _log_error(http_error, operation_id, method, path, cfg)
         add_breadcrumb(
@@ -757,6 +794,7 @@ def sdk_request_sync(
     # One idempotency key for the request — reused across all retries.
     retry, timeout_s, key = _call_policy(cfg, method, idempotency_key, options, extra_headers)
     idem = cfg.idempotency
+    repeatable = _may_repeat_request(method, operation_id, key)
 
     dispatch = _compose_middleware_sync(cfg.sync_middleware, _core_transport_sync(cfg))
 
@@ -768,7 +806,7 @@ def sdk_request_sync(
             headers.update(extra_headers)
         # After the operation's headers, so an apiKey cookie joins its cookies.
         if not foreign:
-            _apply_auth_sync(cfg, headers, extra_query, operation_id)
+            _apply_auth_sync(cfg, headers, extra_query, operation_id, options.get("headers", {}))
         elif cfg.auth is not None:
             headers.update(cfg.auth.headers)
         headers.update(options.get("headers", {}))
@@ -805,8 +843,8 @@ def sdk_request_sync(
             response = dispatch(request)
         except httpx.TimeoutException as exc:
             last_error = exc
-            if attempt < retry.max_attempts and _may_repeat_request(method, operation_id, key):
-                time.sleep(_compute_backoff(retry, attempt, None))
+            if attempt < retry.max_attempts and repeatable:
+                time.sleep(_compute_backoff(retry, attempt))
                 continue
             timeout_error = SdkTimeoutError(
                 int((cfg.timeout_s if timeout_s is None else timeout_s) * 1000)
@@ -818,8 +856,8 @@ def sdk_request_sync(
             raise timeout_error from exc
         except httpx.HTTPError as exc:
             last_error = exc
-            if attempt < retry.max_attempts and _may_repeat_request(method, operation_id, key):
-                time.sleep(_compute_backoff(retry, attempt, None))
+            if attempt < retry.max_attempts and repeatable:
+                time.sleep(_compute_backoff(retry, attempt))
                 continue
             network_error = SdkNetworkError(exc)
             _log_error_sync(network_error, operation_id, method, path, cfg)
@@ -840,10 +878,9 @@ def sdk_request_sync(
             _raise_error_envelope(response, operation_id)
             return response
 
-        if attempt < retry.max_attempts and _should_retry_status(
-            method, response.status_code, retry.retry_on
-        ):
-            time.sleep(_compute_backoff(retry, attempt, response.headers.get("retry-after")))
+        delay = _retry_delay(retry, attempt, response, repeatable=repeatable)
+        if delay is not None:
+            time.sleep(delay)
             continue
 
         http_error = SdkHttpError.for_status(
@@ -853,6 +890,9 @@ def sdk_request_sync(
             headers=response.headers,
             request_id=response.request_id,
             errors=errors,
+            advice=None
+            if foreign
+            else _credential_advice(response.status_code, request.headers, request.params or {}),
         )
         _log_error_sync(http_error, operation_id, method, path, cfg)
         add_breadcrumb(

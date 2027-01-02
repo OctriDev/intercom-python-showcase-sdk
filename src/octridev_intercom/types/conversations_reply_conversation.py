@@ -349,7 +349,7 @@ class ConversationDeleted(BaseModel, SdkResource):
     """
 
 
-class DeletedConversationList(BaseModel, SdkResource):
+class DeletedConversationList(BaseModel):
     """A paginated list of deleted conversation IDs."""
 
     type: str | None = None

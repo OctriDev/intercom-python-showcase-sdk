@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,14 +11,19 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     sdk_request,
     sdk_request_sync,
-    sdk_resource,
     serialize_headers,
     serialize_query,
 )
 from octridev_intercom.errors import SdkRawResponse
-from octridev_intercom.types import ApiError, DeletedConversationList, IntercomVersion
+from octridev_intercom.types import (
+    ApiError,
+    DeletedConversationItem,
+    DeletedConversationList,
+    IntercomVersion,
+)
 from octridev_intercom.validation import validate_range
 
 ListDeletedConversationIdsError: TypeAlias = ApiError
@@ -87,10 +93,7 @@ async def list_deleted_conversation_ids_raw(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DeletedConversationList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, DeletedConversationList)
     )
 
 
@@ -159,16 +162,184 @@ def list_deleted_conversation_ids_raw_sync(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DeletedConversationList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, DeletedConversationList)
     )
+
+
+async def list_deleted_conversation_ids_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    order: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[DeletedConversationItem]:
+    """Lists deleted conversation IDs, with deletion timestamps and whether metrics were
+    retained. Use `page` and `per_page` to paginate the results; `order` controls the
+    sort direction and defaults to descending.
+
+    List all deleted conversation IDs. {% admonition type="warning" name="Pagination" %}
+    You can use pagination to limit the number of results returned. The default is `20`
+    results per page. You can navigate to next pages using the `page` param. {%
+    /admonition %}
+
+    Args:
+        page: The page of results to fetch. Defaults to first page
+        per_page: How many results per page
+        order: `asc` or `desc`. Returns the conversation IDs in ascending or descending
+            order. Defaults to desc
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_deleted_conversation_ids(
+            _client_config,
+            _page_number,
+            per_page,
+            order,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DeletedConversationItem] = (
+            _page.conversations if isinstance(_page.conversations, list) else []
+        )
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+async def list_deleted_conversation_ids_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    order: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[DeletedConversationList, DeletedConversationItem]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_deleted_conversation_ids(
+            _client_config,
+            _page_number,
+            per_page,
+            order,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DeletedConversationItem] = (
+            _page.conversations if isinstance(_page.conversations, list) else []
+        )
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
+
+
+def list_deleted_conversation_ids_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    order: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[DeletedConversationItem]:
+    """Lists deleted conversation IDs, with deletion timestamps and whether metrics were
+    retained. Use `page` and `per_page` to paginate the results; `order` controls the
+    sort direction and defaults to descending.
+
+    List all deleted conversation IDs. {% admonition type="warning" name="Pagination" %}
+    You can use pagination to limit the number of results returned. The default is `20`
+    results per page. You can navigate to next pages using the `page` param. {%
+    /admonition %}
+
+    Args:
+        page: The page of results to fetch. Defaults to first page
+        per_page: How many results per page
+        order: `asc` or `desc`. Returns the conversation IDs in ascending or descending
+            order. Defaults to desc
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_deleted_conversation_ids_sync(
+            _client_config,
+            _page_number,
+            per_page,
+            order,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DeletedConversationItem] = (
+            _page.conversations if isinstance(_page.conversations, list) else []
+        )
+        if not _items:
+            break
+        yield from _items
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+def list_deleted_conversation_ids_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    order: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[DeletedConversationList, DeletedConversationItem]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_deleted_conversation_ids_sync(
+            _client_config,
+            _page_number,
+            per_page,
+            order,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DeletedConversationItem] = (
+            _page.conversations if isinstance(_page.conversations, list) else []
+        )
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
 
 
 __all__ = [
     "ListDeletedConversationIdsError",
     "list_deleted_conversation_ids",
+    "list_deleted_conversation_ids_pages",
+    "list_deleted_conversation_ids_pages_sync",
+    "list_deleted_conversation_ids_paginated",
+    "list_deleted_conversation_ids_paginated_sync",
     "list_deleted_conversation_ids_raw",
     "list_deleted_conversation_ids_raw_sync",
     "list_deleted_conversation_ids_sync",

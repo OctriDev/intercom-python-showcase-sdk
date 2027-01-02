@@ -14,6 +14,10 @@ from ..methods.folders import (
     delete_folder_raw_sync,
     delete_folder_sync,
     list_folders,
+    list_folders_pages,
+    list_folders_pages_sync,
+    list_folders_paginated,
+    list_folders_paginated_sync,
     list_folders_raw,
     list_folders_raw_sync,
     list_folders_sync,
@@ -38,6 +42,8 @@ class _FoldersNamespaceWithRawResponse(SdkNamespace):
 
 class _FoldersNamespace(SdkNamespace):
     list = list_folders_sync
+    list_paginated = list_folders_paginated_sync
+    list_pages = list_folders_pages_sync
     create = create_folder_sync
     retrieve = retrieve_folder_sync
     update = update_folder_sync
@@ -58,6 +64,8 @@ class _AsyncFoldersNamespaceWithRawResponse(SdkNamespace):
 
 class _AsyncFoldersNamespace(SdkNamespace):
     list = list_folders
+    list_paginated = list_folders_paginated
+    list_pages = list_folders_pages
     create = create_folder
     retrieve = retrieve_folder
     update = update_folder

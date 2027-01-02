@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,6 +11,7 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     encode_path_segment,
     sdk_request,
     sdk_request_sync,
@@ -71,9 +73,7 @@ async def list_calls_raw(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp, lambda response: sdk_resource(read_response(response.data, CallList), response.data)
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, CallList))
 
 
 def list_calls_sync(
@@ -122,9 +122,146 @@ def list_calls_raw_sync(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp, lambda response: sdk_resource(read_response(response.data, CallList), response.data)
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, CallList))
+
+
+async def list_calls_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[Call]:
+    """Lists calls in a paginated result set. Use `page` and `per_page` to paginate the
+    results; `per_page` defaults to 25 and cannot exceed 25.
+
+    Retrieve a paginated list of calls.
+
+    Args:
+        page: The page of results to fetch. Defaults to first page
+        per_page: How many results to display per page. Defaults to 25. Max 25.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_calls(
+            _client_config,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Call] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+async def list_calls_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[CallList, Call]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_calls(
+            _client_config,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Call] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
+
+
+def list_calls_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[Call]:
+    """Lists calls in a paginated result set. Use `page` and `per_page` to paginate the
+    results; `per_page` defaults to 25 and cannot exceed 25.
+
+    Retrieve a paginated list of calls.
+
+    Args:
+        page: The page of results to fetch. Defaults to first page
+        per_page: How many results to display per page. Defaults to 25. Max 25.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_calls_sync(
+            _client_config,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Call] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        yield from _items
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+def list_calls_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[CallList, Call]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_calls_sync(
+            _client_config,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Call] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
 
 
 ShowCallError: TypeAlias = ApiError
@@ -226,6 +363,10 @@ __all__ = [
     "ListCallsError",
     "ShowCallError",
     "list_calls",
+    "list_calls_pages",
+    "list_calls_pages_sync",
+    "list_calls_paginated",
+    "list_calls_paginated_sync",
     "list_calls_raw",
     "list_calls_raw_sync",
     "list_calls_sync",

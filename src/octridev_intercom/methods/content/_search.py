@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import Literal, TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,257 +11,20 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
-    omit_none,
+    SdkPage,
     sdk_request,
     sdk_request_sync,
-    sdk_resource,
     serialize_headers,
     serialize_query,
 )
 from octridev_intercom.errors import SdkRawResponse
 from octridev_intercom.types import (
     ApiError,
-    ContentBulkActionRequestAudience,
-    ContentBulkActionRequestAvailability,
-    ContentBulkActionRequestContentIdsItem,
-    ContentBulkActionRequestTags,
-    ContentBulkActionResponse,
     ContentSearchResponse,
+    ContentSearchResult,
     IntercomVersion,
 )
-from octridev_intercom.validation import validate_items, validate_length, validate_range
-from octridev_intercom.wire import to_wire
-
-BulkContentActionsError: TypeAlias = ApiError
-
-
-async def bulk_content_actions(
-    _client_config: ClientConfig | SdkNamespace,
-    action: Literal[
-        "publish", "unpublish", "delete", "set_availability", "set_audience", "update_tags"
-    ]
-    | str,
-    content_ids: list[ContentBulkActionRequestContentIdsItem],
-    intercom_version: IntercomVersion | None = None,
-    availability: ContentBulkActionRequestAvailability | None = None,
-    audience: ContentBulkActionRequestAudience | None = None,
-    tags: ContentBulkActionRequestTags | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> ContentBulkActionResponse:
-    """Triggers a bulk action on up to 1,000 Knowledge Hub content items, including
-    publishing, deleting, changing availability or audiences, and updating tags. Supply
-    `action` and `content_ids`; include the action-specific `audience`, `availability`,
-    or `tags` object when required. Work is enqueued asynchronously, and the 202
-    response contains a placeholder envelope rather than per-item results.
-
-    Asynchronously run a bulk action over up to 1,000 Knowledge Hub content items. Six
-    actions are supported: * `publish` and `unpublish` — apply to `article_content`
-    only. * `delete` — permanently delete content (excludes synced sources and
-    `external_content`). * `set_availability` — toggle Fin AI Agent, Copilot, and Sales
-    Agent availability flags. * `set_audience` — manage segment membership on content. *
-    `update_tags` — apply and/or remove existing tags on content. Unlike the other
-    actions, `update_tags` addresses articles by the parent `article` id, not
-    `article_content`. Tags must already exist and not be archived; supply at least one
-    of `add_tag_ids` / `remove_tag_ids`. The endpoint validates the request, enqueues
-    background work, and returns 202 with a placeholder envelope. Items whose `type` is
-    not in the action's allowlist are silently dropped before processing. Articles
-    imported from synced sources (Confluence, Notion, Zendesk, Salesforce Knowledge,
-    etc.) are silently skipped on `delete` — they can only be removed by disconnecting
-    the underlying import source. Requires the `write_content` OAuth scope.
-
-    Args:
-        action: The bulk action to perform. Allowed `content_ids[].type` values vary per
-            action: * `publish`, `unpublish`: `article_content` * `delete`: `article_content`,
-            `content_snippet`, `file_source_content`, `internal_article` * `set_availability`,
-            `set_audience`: `article_content`, `content_snippet`, `external_content`,
-            `file_source_content`, `internal_article` * `update_tags`: `article` (the parent
-            Article id, not `article_content`), `content_snippet`, `external_content`,
-            `file_source_content`, `internal_article`
-        content_ids: Up to 1,000 content items to apply the action to.
-        availability: Required when `action` is `set_availability`. Each field is optional —
-            only the properties present in the request are toggled.
-        audience: Required when `action` is `set_audience`. Manages segment membership.
-        tags: Required when `action` is `update_tags`. Applies and/or removes existing tags.
-            Supply at least one of `add_tag_ids` / `remove_tag_ids`. At most 100 distinct tag
-            IDs may be supplied across `add_tag_ids` and `remove_tag_ids` combined. Tag IDs must
-            reference existing, non-archived tags; exceeding the limit or referencing unknown or
-            archived IDs is rejected with `parameter_invalid` (HTTP 422).
-    """
-
-    return (
-        await bulk_content_actions_raw(
-            _client_config,
-            action,
-            content_ids,
-            intercom_version,
-            availability,
-            audience,
-            tags,
-            request_options=request_options,
-        )
-    ).parse()
-
-
-async def bulk_content_actions_raw(
-    _client_config: ClientConfig | SdkNamespace,
-    action: Literal[
-        "publish", "unpublish", "delete", "set_availability", "set_audience", "update_tags"
-    ]
-    | str,
-    content_ids: list[ContentBulkActionRequestContentIdsItem],
-    intercom_version: IntercomVersion | None = None,
-    availability: ContentBulkActionRequestAvailability | None = None,
-    audience: ContentBulkActionRequestAudience | None = None,
-    tags: ContentBulkActionRequestTags | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[ContentBulkActionResponse]:
-    """``bulk_content_actions`` before decoding; ``parse()`` on the result decodes it."""
-
-    validate_items("content_ids", content_ids, max=1000)
-
-    _resp = await sdk_request(
-        "POST",
-        "/content/bulk_actions",
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        json={
-            "action": action,
-            "content_ids": to_wire(content_ids, "ContentBulkActionRequestContentIdsItem"),
-            **omit_none(
-                {
-                    "availability": to_wire(availability, "ContentBulkActionRequestAvailability"),
-                    "audience": to_wire(audience, "ContentBulkActionRequestAudience"),
-                    "tags": to_wire(tags, "ContentBulkActionRequestTags"),
-                }
-            ),
-        },
-        operation_id="bulk_content_actions",
-        errors={"401": ApiError, "403": ApiError, "422": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, ContentBulkActionResponse), response.data
-        ),
-    )
-
-
-def bulk_content_actions_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    action: Literal[
-        "publish", "unpublish", "delete", "set_availability", "set_audience", "update_tags"
-    ]
-    | str,
-    content_ids: list[ContentBulkActionRequestContentIdsItem],
-    intercom_version: IntercomVersion | None = None,
-    availability: ContentBulkActionRequestAvailability | None = None,
-    audience: ContentBulkActionRequestAudience | None = None,
-    tags: ContentBulkActionRequestTags | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> ContentBulkActionResponse:
-    """Triggers a bulk action on up to 1,000 Knowledge Hub content items, including
-    publishing, deleting, changing availability or audiences, and updating tags. Supply
-    `action` and `content_ids`; include the action-specific `audience`, `availability`,
-    or `tags` object when required. Work is enqueued asynchronously, and the 202
-    response contains a placeholder envelope rather than per-item results.
-
-    Asynchronously run a bulk action over up to 1,000 Knowledge Hub content items. Six
-    actions are supported: * `publish` and `unpublish` — apply to `article_content`
-    only. * `delete` — permanently delete content (excludes synced sources and
-    `external_content`). * `set_availability` — toggle Fin AI Agent, Copilot, and Sales
-    Agent availability flags. * `set_audience` — manage segment membership on content. *
-    `update_tags` — apply and/or remove existing tags on content. Unlike the other
-    actions, `update_tags` addresses articles by the parent `article` id, not
-    `article_content`. Tags must already exist and not be archived; supply at least one
-    of `add_tag_ids` / `remove_tag_ids`. The endpoint validates the request, enqueues
-    background work, and returns 202 with a placeholder envelope. Items whose `type` is
-    not in the action's allowlist are silently dropped before processing. Articles
-    imported from synced sources (Confluence, Notion, Zendesk, Salesforce Knowledge,
-    etc.) are silently skipped on `delete` — they can only be removed by disconnecting
-    the underlying import source. Requires the `write_content` OAuth scope.
-
-    Args:
-        action: The bulk action to perform. Allowed `content_ids[].type` values vary per
-            action: * `publish`, `unpublish`: `article_content` * `delete`: `article_content`,
-            `content_snippet`, `file_source_content`, `internal_article` * `set_availability`,
-            `set_audience`: `article_content`, `content_snippet`, `external_content`,
-            `file_source_content`, `internal_article` * `update_tags`: `article` (the parent
-            Article id, not `article_content`), `content_snippet`, `external_content`,
-            `file_source_content`, `internal_article`
-        content_ids: Up to 1,000 content items to apply the action to.
-        availability: Required when `action` is `set_availability`. Each field is optional —
-            only the properties present in the request are toggled.
-        audience: Required when `action` is `set_audience`. Manages segment membership.
-        tags: Required when `action` is `update_tags`. Applies and/or removes existing tags.
-            Supply at least one of `add_tag_ids` / `remove_tag_ids`. At most 100 distinct tag
-            IDs may be supplied across `add_tag_ids` and `remove_tag_ids` combined. Tag IDs must
-            reference existing, non-archived tags; exceeding the limit or referencing unknown or
-            archived IDs is rejected with `parameter_invalid` (HTTP 422).
-    """
-
-    return bulk_content_actions_raw_sync(
-        _client_config,
-        action,
-        content_ids,
-        intercom_version,
-        availability,
-        audience,
-        tags,
-        request_options=request_options,
-    ).parse()
-
-
-def bulk_content_actions_raw_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    action: Literal[
-        "publish", "unpublish", "delete", "set_availability", "set_audience", "update_tags"
-    ]
-    | str,
-    content_ids: list[ContentBulkActionRequestContentIdsItem],
-    intercom_version: IntercomVersion | None = None,
-    availability: ContentBulkActionRequestAvailability | None = None,
-    audience: ContentBulkActionRequestAudience | None = None,
-    tags: ContentBulkActionRequestTags | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[ContentBulkActionResponse]:
-    """``bulk_content_actions_sync`` before decoding; ``parse()`` on the result decodes it."""
-
-    validate_items("content_ids", content_ids, max=1000)
-
-    _resp = sdk_request_sync(
-        "POST",
-        "/content/bulk_actions",
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        json={
-            "action": action,
-            "content_ids": to_wire(content_ids, "ContentBulkActionRequestContentIdsItem"),
-            **omit_none(
-                {
-                    "availability": to_wire(availability, "ContentBulkActionRequestAvailability"),
-                    "audience": to_wire(audience, "ContentBulkActionRequestAudience"),
-                    "tags": to_wire(tags, "ContentBulkActionRequestTags"),
-                }
-            ),
-        },
-        operation_id="bulk_content_actions",
-        errors={"401": ApiError, "403": ApiError, "422": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, ContentBulkActionResponse), response.data
-        ),
-    )
-
+from octridev_intercom.validation import validate_length, validate_range
 
 SearchContentError: TypeAlias = ApiError
 
@@ -452,10 +216,7 @@ async def search_content_raw(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, ContentSearchResponse), response.data
-        ),
+        _resp, lambda response: read_response(response.data, ContentSearchResponse)
     )
 
 
@@ -644,21 +405,400 @@ def search_content_raw_sync(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, ContentSearchResponse), response.data
-        ),
+        _resp, lambda response: read_response(response.data, ContentSearchResponse)
     )
 
 
+async def search_content_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    query: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    states: list[Literal["published", "draft"] | str] | None = None,
+    locales: list[str] | None = None,
+    tag_ids: list[int] | None = None,
+    tag_operator: Literal["IN", "NIN"] | str | None = None,
+    any_tag_ids: list[int] | None = None,
+    folder_ids: list[int] | None = None,
+    folder_entity_type: Literal["folder"] | str | None = None,
+    content_types: list[
+        Literal["snippet", "external_content", "file_source_content", "internal_article", "article"]
+        | str
+    ]
+    | None = None,
+    copilot_state: Literal["on", "off"] | str | None = None,
+    fin_service_state: Literal["on", "off"] | str | None = None,
+    fin_sales_state: Literal["on", "off"] | str | None = None,
+    created_by_ids: list[int] | None = None,
+    last_updated_by_ids: list[int] | None = None,
+    created_at_after: int | None = None,
+    created_at_before: int | None = None,
+    updated_at_after: int | None = None,
+    updated_at_before: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[ContentSearchResult]:
+    """Searches Knowledge Hub content, including articles, snippets, external pages,
+    uploaded files, and internal articles. Use `query` to match content text and the
+    available filters to narrow results; when `query` is omitted, the most recent
+    content items are returned.
+
+    Search the knowledge base contents — articles, snippets, external pages, uploaded
+    files, and internal articles — using a keyword query. Each result row has a `type`
+    discriminator. Most types (`content_snippet`, `external_content`,
+    `file_source_content`, `internal_article`) return a flat `{ type, id, title }`
+    shape. Help center articles return a nested shape with a `contents[]` array, one
+    entry per locale. Requires the `read_content` OAuth scope.
+
+    Args:
+        query: A free-text search term matched against the title and body of each content
+            item. When omitted, returns the most recent content items.
+        page: The page number to fetch. Defaults to 1. Values below 1 are clamped to 1.
+        per_page: Number of results per page. Defaults to 10. Maximum 50.
+        states: Filter by publication state. Accepts a comma-separated list or repeated
+            params.
+        locales: Filter by locale codes (e.g. `en`, `fr`, `de`). Accepts a comma-separated
+            list or repeated params.
+        tag_ids: Filter by tag IDs. Pairs with `tag_operator` to control match semantics.
+            Accepts a comma-separated list or repeated params.
+        tag_operator: Match operator paired with `tag_ids`. `IN` returns content matching
+            any of the given tags; `NIN` excludes content matching any of them.
+        any_tag_ids: Filter by tag IDs using OR semantics — returns content matching any of
+            the given tags. Alternative to `tag_ids` + `tag_operator`. Accepts a comma-separated
+            list or repeated params.
+        folder_ids: Filter by folder IDs. Must be sent together with `folder_entity_type`.
+            Accepts a comma-separated list or repeated params.
+        folder_entity_type: Required when `folder_ids` is provided. Identifies the entity
+            type the folder IDs refer to.
+        content_types: Restrict the search to specific content types. When provided, this
+            REPLACES the default content type set rather than filtering on top of it. Accepts a
+            comma-separated list or repeated params.
+        copilot_state: Filter by whether the content is enabled for Copilot.
+        fin_service_state: Filter by whether the content is enabled for Fin AI Agent
+            (customer-facing service).
+        fin_sales_state: Filter by whether the content is enabled for Fin Sales Agent.
+        created_by_ids: Filter by the admin IDs that created the content. Accepts a
+            comma-separated list or repeated params.
+        last_updated_by_ids: Filter by the admin IDs that last updated the content. Accepts
+            a comma-separated list or repeated params.
+        created_at_after: Return content created at or after this time. Unix epoch seconds.
+        created_at_before: Return content created at or before this time. Unix epoch
+            seconds.
+        updated_at_after: Return content last updated at or after this time. Unix epoch
+            seconds.
+        updated_at_before: Return content last updated at or before this time. Unix epoch
+            seconds.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await search_content(
+            _client_config,
+            query,
+            _page_number,
+            per_page,
+            states,
+            locales,
+            tag_ids,
+            tag_operator,
+            any_tag_ids,
+            folder_ids,
+            folder_entity_type,
+            content_types,
+            copilot_state,
+            fin_service_state,
+            fin_sales_state,
+            created_by_ids,
+            last_updated_by_ids,
+            created_at_after,
+            created_at_before,
+            updated_at_after,
+            updated_at_before,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ContentSearchResult] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+async def search_content_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    query: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    states: list[Literal["published", "draft"] | str] | None = None,
+    locales: list[str] | None = None,
+    tag_ids: list[int] | None = None,
+    tag_operator: Literal["IN", "NIN"] | str | None = None,
+    any_tag_ids: list[int] | None = None,
+    folder_ids: list[int] | None = None,
+    folder_entity_type: Literal["folder"] | str | None = None,
+    content_types: list[
+        Literal["snippet", "external_content", "file_source_content", "internal_article", "article"]
+        | str
+    ]
+    | None = None,
+    copilot_state: Literal["on", "off"] | str | None = None,
+    fin_service_state: Literal["on", "off"] | str | None = None,
+    fin_sales_state: Literal["on", "off"] | str | None = None,
+    created_by_ids: list[int] | None = None,
+    last_updated_by_ids: list[int] | None = None,
+    created_at_after: int | None = None,
+    created_at_before: int | None = None,
+    updated_at_after: int | None = None,
+    updated_at_before: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[ContentSearchResponse, ContentSearchResult]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await search_content(
+            _client_config,
+            query,
+            _page_number,
+            per_page,
+            states,
+            locales,
+            tag_ids,
+            tag_operator,
+            any_tag_ids,
+            folder_ids,
+            folder_entity_type,
+            content_types,
+            copilot_state,
+            fin_service_state,
+            fin_sales_state,
+            created_by_ids,
+            last_updated_by_ids,
+            created_at_after,
+            created_at_before,
+            updated_at_after,
+            updated_at_before,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ContentSearchResult] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
+
+
+def search_content_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    query: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    states: list[Literal["published", "draft"] | str] | None = None,
+    locales: list[str] | None = None,
+    tag_ids: list[int] | None = None,
+    tag_operator: Literal["IN", "NIN"] | str | None = None,
+    any_tag_ids: list[int] | None = None,
+    folder_ids: list[int] | None = None,
+    folder_entity_type: Literal["folder"] | str | None = None,
+    content_types: list[
+        Literal["snippet", "external_content", "file_source_content", "internal_article", "article"]
+        | str
+    ]
+    | None = None,
+    copilot_state: Literal["on", "off"] | str | None = None,
+    fin_service_state: Literal["on", "off"] | str | None = None,
+    fin_sales_state: Literal["on", "off"] | str | None = None,
+    created_by_ids: list[int] | None = None,
+    last_updated_by_ids: list[int] | None = None,
+    created_at_after: int | None = None,
+    created_at_before: int | None = None,
+    updated_at_after: int | None = None,
+    updated_at_before: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[ContentSearchResult]:
+    """Searches Knowledge Hub content, including articles, snippets, external pages,
+    uploaded files, and internal articles. Use `query` to match content text and the
+    available filters to narrow results; when `query` is omitted, the most recent
+    content items are returned.
+
+    Search the knowledge base contents — articles, snippets, external pages, uploaded
+    files, and internal articles — using a keyword query. Each result row has a `type`
+    discriminator. Most types (`content_snippet`, `external_content`,
+    `file_source_content`, `internal_article`) return a flat `{ type, id, title }`
+    shape. Help center articles return a nested shape with a `contents[]` array, one
+    entry per locale. Requires the `read_content` OAuth scope.
+
+    Args:
+        query: A free-text search term matched against the title and body of each content
+            item. When omitted, returns the most recent content items.
+        page: The page number to fetch. Defaults to 1. Values below 1 are clamped to 1.
+        per_page: Number of results per page. Defaults to 10. Maximum 50.
+        states: Filter by publication state. Accepts a comma-separated list or repeated
+            params.
+        locales: Filter by locale codes (e.g. `en`, `fr`, `de`). Accepts a comma-separated
+            list or repeated params.
+        tag_ids: Filter by tag IDs. Pairs with `tag_operator` to control match semantics.
+            Accepts a comma-separated list or repeated params.
+        tag_operator: Match operator paired with `tag_ids`. `IN` returns content matching
+            any of the given tags; `NIN` excludes content matching any of them.
+        any_tag_ids: Filter by tag IDs using OR semantics — returns content matching any of
+            the given tags. Alternative to `tag_ids` + `tag_operator`. Accepts a comma-separated
+            list or repeated params.
+        folder_ids: Filter by folder IDs. Must be sent together with `folder_entity_type`.
+            Accepts a comma-separated list or repeated params.
+        folder_entity_type: Required when `folder_ids` is provided. Identifies the entity
+            type the folder IDs refer to.
+        content_types: Restrict the search to specific content types. When provided, this
+            REPLACES the default content type set rather than filtering on top of it. Accepts a
+            comma-separated list or repeated params.
+        copilot_state: Filter by whether the content is enabled for Copilot.
+        fin_service_state: Filter by whether the content is enabled for Fin AI Agent
+            (customer-facing service).
+        fin_sales_state: Filter by whether the content is enabled for Fin Sales Agent.
+        created_by_ids: Filter by the admin IDs that created the content. Accepts a
+            comma-separated list or repeated params.
+        last_updated_by_ids: Filter by the admin IDs that last updated the content. Accepts
+            a comma-separated list or repeated params.
+        created_at_after: Return content created at or after this time. Unix epoch seconds.
+        created_at_before: Return content created at or before this time. Unix epoch
+            seconds.
+        updated_at_after: Return content last updated at or after this time. Unix epoch
+            seconds.
+        updated_at_before: Return content last updated at or before this time. Unix epoch
+            seconds.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = search_content_sync(
+            _client_config,
+            query,
+            _page_number,
+            per_page,
+            states,
+            locales,
+            tag_ids,
+            tag_operator,
+            any_tag_ids,
+            folder_ids,
+            folder_entity_type,
+            content_types,
+            copilot_state,
+            fin_service_state,
+            fin_sales_state,
+            created_by_ids,
+            last_updated_by_ids,
+            created_at_after,
+            created_at_before,
+            updated_at_after,
+            updated_at_before,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ContentSearchResult] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        yield from _items
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+def search_content_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    query: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    states: list[Literal["published", "draft"] | str] | None = None,
+    locales: list[str] | None = None,
+    tag_ids: list[int] | None = None,
+    tag_operator: Literal["IN", "NIN"] | str | None = None,
+    any_tag_ids: list[int] | None = None,
+    folder_ids: list[int] | None = None,
+    folder_entity_type: Literal["folder"] | str | None = None,
+    content_types: list[
+        Literal["snippet", "external_content", "file_source_content", "internal_article", "article"]
+        | str
+    ]
+    | None = None,
+    copilot_state: Literal["on", "off"] | str | None = None,
+    fin_service_state: Literal["on", "off"] | str | None = None,
+    fin_sales_state: Literal["on", "off"] | str | None = None,
+    created_by_ids: list[int] | None = None,
+    last_updated_by_ids: list[int] | None = None,
+    created_at_after: int | None = None,
+    created_at_before: int | None = None,
+    updated_at_after: int | None = None,
+    updated_at_before: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[ContentSearchResponse, ContentSearchResult]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = search_content_sync(
+            _client_config,
+            query,
+            _page_number,
+            per_page,
+            states,
+            locales,
+            tag_ids,
+            tag_operator,
+            any_tag_ids,
+            folder_ids,
+            folder_entity_type,
+            content_types,
+            copilot_state,
+            fin_service_state,
+            fin_sales_state,
+            created_by_ids,
+            last_updated_by_ids,
+            created_at_after,
+            created_at_before,
+            updated_at_after,
+            updated_at_before,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ContentSearchResult] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
+
+
 __all__ = [
-    "BulkContentActionsError",
     "SearchContentError",
-    "bulk_content_actions",
-    "bulk_content_actions_raw",
-    "bulk_content_actions_raw_sync",
-    "bulk_content_actions_sync",
     "search_content",
+    "search_content_pages",
+    "search_content_pages_sync",
+    "search_content_paginated",
+    "search_content_paginated_sync",
     "search_content_raw",
     "search_content_raw_sync",
     "search_content_sync",

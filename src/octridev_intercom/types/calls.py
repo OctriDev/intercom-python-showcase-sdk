@@ -88,7 +88,7 @@ class AiCallResponse(BaseModel, SdkResource):
     """
 
 
-class CallList(BaseModel, SdkResource):
+class CallList(BaseModel):
     """A paginated list of calls."""
 
     type: str | None = None

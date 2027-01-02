@@ -227,7 +227,7 @@ class WhatsappMessageStatusListEventsItem(BaseModel):
         return value
 
 
-class WhatsappMessageStatusList(BaseModel, SdkResource):
+class WhatsappMessageStatusList(BaseModel):
     type: Literal["list"] | str
     ruleset_id: str
     """The provided ruleset ID"""

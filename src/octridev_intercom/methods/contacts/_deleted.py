@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,14 +11,14 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     sdk_request,
     sdk_request_sync,
-    sdk_resource,
     serialize_headers,
     serialize_query,
 )
 from octridev_intercom.errors import SdkRawResponse
-from octridev_intercom.types import ApiError, DeletedContactList, IntercomVersion
+from octridev_intercom.types import ApiError, DeletedContact, DeletedContactList, IntercomVersion
 from octridev_intercom.validation import validate_range
 
 ListDeletedContactsError: TypeAlias = ApiError
@@ -84,12 +85,7 @@ async def list_deleted_contacts_raw(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DeletedContactList), response.data
-        ),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, DeletedContactList))
 
 
 def list_deleted_contacts_sync(
@@ -151,17 +147,169 @@ def list_deleted_contacts_raw_sync(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DeletedContactList), response.data
-        ),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, DeletedContactList))
+
+
+async def list_deleted_contacts_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[DeletedContact]:
+    """Lists contacts in the workspace that are no longer active, with pagination. Use the
+    `page` and `per_page` parameters to retrieve results in pages and locate contacts by
+    their identifiers or contact details. Each result includes a status explaining why
+    the contact is inactive, and merged contacts include `merged_into_id`.
+
+    Fetch a paginated list of the contacts in your workspace that are no longer active,
+    so you can recover ones whose `id`, `email`, or `external_id` you no longer have and
+    then permanently delete them. Each entry carries a `status` describing why the
+    contact is inactive: `archived`, `blocked`, `merged`, `pending_deletion`, or
+    `permanently_deleted`. `merged_into_id` is present only when `status` is `merged`,
+    and `external_id` and `email` are `null` for `permanently_deleted` contacts.
+
+    Args:
+        per_page: The number of results per page. Defaults to `10`, with a maximum of `150`.
+        page: The page of results to fetch. Defaults to `1`.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_deleted_contacts(
+            _client_config,
+            per_page,
+            _page_number,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DeletedContact] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+async def list_deleted_contacts_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[DeletedContactList, DeletedContact]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_deleted_contacts(
+            _client_config,
+            per_page,
+            _page_number,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DeletedContact] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
+
+
+def list_deleted_contacts_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[DeletedContact]:
+    """Lists contacts in the workspace that are no longer active, with pagination. Use the
+    `page` and `per_page` parameters to retrieve results in pages and locate contacts by
+    their identifiers or contact details. Each result includes a status explaining why
+    the contact is inactive, and merged contacts include `merged_into_id`.
+
+    Fetch a paginated list of the contacts in your workspace that are no longer active,
+    so you can recover ones whose `id`, `email`, or `external_id` you no longer have and
+    then permanently delete them. Each entry carries a `status` describing why the
+    contact is inactive: `archived`, `blocked`, `merged`, `pending_deletion`, or
+    `permanently_deleted`. `merged_into_id` is present only when `status` is `merged`,
+    and `external_id` and `email` are `null` for `permanently_deleted` contacts.
+
+    Args:
+        per_page: The number of results per page. Defaults to `10`, with a maximum of `150`.
+        page: The page of results to fetch. Defaults to `1`.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_deleted_contacts_sync(
+            _client_config,
+            per_page,
+            _page_number,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DeletedContact] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        yield from _items
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+def list_deleted_contacts_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[DeletedContactList, DeletedContact]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_deleted_contacts_sync(
+            _client_config,
+            per_page,
+            _page_number,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DeletedContact] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
 
 
 __all__ = [
     "ListDeletedContactsError",
     "list_deleted_contacts",
+    "list_deleted_contacts_pages",
+    "list_deleted_contacts_pages_sync",
+    "list_deleted_contacts_paginated",
+    "list_deleted_contacts_paginated_sync",
     "list_deleted_contacts_raw",
     "list_deleted_contacts_raw_sync",
     "list_deleted_contacts_sync",

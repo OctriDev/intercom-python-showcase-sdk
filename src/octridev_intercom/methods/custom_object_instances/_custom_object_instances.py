@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,6 +11,7 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     encode_path_segment,
     omit_none,
     sdk_request,
@@ -286,10 +288,7 @@ async def list_custom_object_instances_raw(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, CustomObjectInstancesPaginatedList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, CustomObjectInstancesPaginatedList)
     )
 
 
@@ -381,11 +380,213 @@ def list_custom_object_instances_raw_sync(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, CustomObjectInstancesPaginatedList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, CustomObjectInstancesPaginatedList)
     )
+
+
+async def list_custom_object_instances_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    custom_object_type_identifier: str,
+    references_contact_id: str | None = None,
+    references_conversation_id: str | None = None,
+    external_id: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[CustomObjectInstance | None]:
+    """Lists instances of a custom object type, with optional filtering by contact or
+    conversation. Supply `references_contact_id` or `references_conversation_id` to
+    return associated instances, or `external_id` to retrieve one matching instance
+    instead of a list. Use `page` and `per_page` to paginate the results.
+
+    List instances of a custom object type. Three modes are supported: - **No filter** —
+    returns all instances for the type. - **`references_contact_id`** — returns
+    instances associated with the given contact. - **`references_conversation_id`** —
+    returns instances associated with the given conversation. When **`external_id`** is
+    provided, returns a single matching instance (not a list).
+
+    Args:
+        custom_object_type_identifier: The unique identifier of the custom object type that
+            defines the structure of the custom object instance.
+        references_contact_id: Return instances associated with the given contact ID.
+        references_conversation_id: Return instances associated with the given conversation
+            ID.
+        external_id: Return the single instance with this external ID. When provided, the
+            response is a single object rather than a list.
+        page: Page number of results to fetch.
+        per_page: Number of results per page. Maximum 150.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_custom_object_instances(
+            _client_config,
+            custom_object_type_identifier,
+            references_contact_id,
+            references_conversation_id,
+            external_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[CustomObjectInstance | None] = (
+            _page.data if isinstance(_page.data, list) else []
+        )
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+async def list_custom_object_instances_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    custom_object_type_identifier: str,
+    references_contact_id: str | None = None,
+    references_conversation_id: str | None = None,
+    external_id: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[CustomObjectInstancesPaginatedList, CustomObjectInstance | None]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_custom_object_instances(
+            _client_config,
+            custom_object_type_identifier,
+            references_contact_id,
+            references_conversation_id,
+            external_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[CustomObjectInstance | None] = (
+            _page.data if isinstance(_page.data, list) else []
+        )
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
+
+
+def list_custom_object_instances_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    custom_object_type_identifier: str,
+    references_contact_id: str | None = None,
+    references_conversation_id: str | None = None,
+    external_id: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[CustomObjectInstance | None]:
+    """Lists instances of a custom object type, with optional filtering by contact or
+    conversation. Supply `references_contact_id` or `references_conversation_id` to
+    return associated instances, or `external_id` to retrieve one matching instance
+    instead of a list. Use `page` and `per_page` to paginate the results.
+
+    List instances of a custom object type. Three modes are supported: - **No filter** —
+    returns all instances for the type. - **`references_contact_id`** — returns
+    instances associated with the given contact. - **`references_conversation_id`** —
+    returns instances associated with the given conversation. When **`external_id`** is
+    provided, returns a single matching instance (not a list).
+
+    Args:
+        custom_object_type_identifier: The unique identifier of the custom object type that
+            defines the structure of the custom object instance.
+        references_contact_id: Return instances associated with the given contact ID.
+        references_conversation_id: Return instances associated with the given conversation
+            ID.
+        external_id: Return the single instance with this external ID. When provided, the
+            response is a single object rather than a list.
+        page: Page number of results to fetch.
+        per_page: Number of results per page. Maximum 150.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_custom_object_instances_sync(
+            _client_config,
+            custom_object_type_identifier,
+            references_contact_id,
+            references_conversation_id,
+            external_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[CustomObjectInstance | None] = (
+            _page.data if isinstance(_page.data, list) else []
+        )
+        if not _items:
+            break
+        yield from _items
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+def list_custom_object_instances_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    custom_object_type_identifier: str,
+    references_contact_id: str | None = None,
+    references_conversation_id: str | None = None,
+    external_id: str | None = None,
+    page: int | None = None,
+    per_page: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[CustomObjectInstancesPaginatedList, CustomObjectInstance | None]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_custom_object_instances_sync(
+            _client_config,
+            custom_object_type_identifier,
+            references_contact_id,
+            references_conversation_id,
+            external_id,
+            _page_number,
+            per_page,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[CustomObjectInstance | None] = (
+            _page.data if isinstance(_page.data, list) else []
+        )
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
 
 
 DeleteCustomObjectInstancesByIdError: TypeAlias = ApiError
@@ -513,131 +714,9 @@ def delete_custom_object_instances_by_id_raw_sync(
     )
 
 
-GetCustomObjectInstancesByIdError: TypeAlias = ApiError
-
-
-async def get_custom_object_instances_by_id(
-    _client_config: ClientConfig | SdkNamespace,
-    custom_object_type_identifier: str,
-    custom_object_instance_id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> CustomObjectInstance:
-    """Retrieves a custom object instance by ID. Supply the custom object type identifier
-    and an instance identifier to select the record. The instance identifier can be
-    either the Intercom-defined ID or the external ID.
-
-    Fetch a Custom Object Instance by id.
-
-    Args:
-        custom_object_type_identifier: The unique identifier of the custom object type that
-            defines the structure of the custom object instance.
-        custom_object_instance_id: The id or external_id of the custom object instance
-    """
-
-    return (
-        await get_custom_object_instances_by_id_raw(
-            _client_config,
-            custom_object_type_identifier,
-            custom_object_instance_id,
-            intercom_version,
-            request_options=request_options,
-        )
-    ).parse()
-
-
-async def get_custom_object_instances_by_id_raw(
-    _client_config: ClientConfig | SdkNamespace,
-    custom_object_type_identifier: str,
-    custom_object_instance_id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[CustomObjectInstance]:
-    """``get_custom_object_instances_by_id`` before decoding.
-
-    ``parse()`` on the result decodes it.
-    """
-
-    _resp = await sdk_request(
-        "GET",
-        f"/custom_object_instances/{encode_path_segment(custom_object_type_identifier, 'custom_object_type_identifier')}"
-        f"/{encode_path_segment(custom_object_instance_id, 'custom_object_instance_id')}",
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        operation_id="get_custom_object_instances_by_id",
-        errors={"401": ApiError, "404": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp, lambda response: read_response(response.data, CustomObjectInstance)
-    )
-
-
-def get_custom_object_instances_by_id_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    custom_object_type_identifier: str,
-    custom_object_instance_id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> CustomObjectInstance:
-    """Retrieves a custom object instance by ID. Supply the custom object type identifier
-    and an instance identifier to select the record. The instance identifier can be
-    either the Intercom-defined ID or the external ID.
-
-    Fetch a Custom Object Instance by id.
-
-    Args:
-        custom_object_type_identifier: The unique identifier of the custom object type that
-            defines the structure of the custom object instance.
-        custom_object_instance_id: The id or external_id of the custom object instance
-    """
-
-    return get_custom_object_instances_by_id_raw_sync(
-        _client_config,
-        custom_object_type_identifier,
-        custom_object_instance_id,
-        intercom_version,
-        request_options=request_options,
-    ).parse()
-
-
-def get_custom_object_instances_by_id_raw_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    custom_object_type_identifier: str,
-    custom_object_instance_id: str,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[CustomObjectInstance]:
-    """``get_custom_object_instances_by_id_sync`` before decoding.
-
-    ``parse()`` on the result decodes it.
-    """
-
-    _resp = sdk_request_sync(
-        "GET",
-        f"/custom_object_instances/{encode_path_segment(custom_object_type_identifier, 'custom_object_type_identifier')}"
-        f"/{encode_path_segment(custom_object_instance_id, 'custom_object_instance_id')}",
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        operation_id="get_custom_object_instances_by_id",
-        errors={"401": ApiError, "404": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp, lambda response: read_response(response.data, CustomObjectInstance)
-    )
-
-
 __all__ = [
     "CreateCustomObjectInstancesError",
     "DeleteCustomObjectInstancesByIdError",
-    "GetCustomObjectInstancesByIdError",
     "ListCustomObjectInstancesError",
     "create_custom_object_instances",
     "create_custom_object_instances_raw",
@@ -647,11 +726,11 @@ __all__ = [
     "delete_custom_object_instances_by_id_raw",
     "delete_custom_object_instances_by_id_raw_sync",
     "delete_custom_object_instances_by_id_sync",
-    "get_custom_object_instances_by_id",
-    "get_custom_object_instances_by_id_raw",
-    "get_custom_object_instances_by_id_raw_sync",
-    "get_custom_object_instances_by_id_sync",
     "list_custom_object_instances",
+    "list_custom_object_instances_pages",
+    "list_custom_object_instances_pages_sync",
+    "list_custom_object_instances_paginated",
+    "list_custom_object_instances_paginated_sync",
     "list_custom_object_instances_raw",
     "list_custom_object_instances_raw_sync",
     "list_custom_object_instances_sync",

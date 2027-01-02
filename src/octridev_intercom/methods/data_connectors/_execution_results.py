@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import Literal, TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,6 +11,7 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     encode_path_segment,
     sdk_request,
     sdk_request_sync,
@@ -155,10 +157,7 @@ async def list_data_connector_execution_results_raw(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DataConnectorExecutionResultList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, DataConnectorExecutionResultList)
     )
 
 
@@ -286,11 +285,273 @@ def list_data_connector_execution_results_raw_sync(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DataConnectorExecutionResultList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, DataConnectorExecutionResultList)
     )
+
+
+async def list_data_connector_execution_results_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    data_connector_id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    success: Literal["true", "false"] | str | None = None,
+    error_type: Literal[
+        "request_configuration_error",
+        "faraday_error",
+        "3rd_party_error",
+        "response_mapping_error",
+        "token_refresh_error",
+        "fin_action_response_formatting_error",
+        "fin_action_identity_verification_error",
+        "email_verification_error",
+        "non_fin_standalone_action_identity_verification_error",
+        "request_validation_error",
+        "client_side_action_error",
+    ]
+    | str
+    | None = None,
+    start_ts: int | None = None,
+    end_ts: int | None = None,
+    include_bodies: Literal["true", "false"] | str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[DataConnectorExecutionResult]:
+    """Lists paginated execution results for a data connector. Results cover the last hour
+    by default; use `start_ts` and `end_ts` to set another time range, and
+    `include_bodies` to include request and response bodies. Use `starting_after` to
+    continue from a previous page.
+
+    Retrieve paginated execution logs for a specific data connector. Results from the
+    last hour are returned by default. Use `start_ts` and `end_ts` to customize the time
+    range. Request/response bodies are excluded by default. Use `include_bodies=true` to
+    include them.
+
+    Args:
+        data_connector_id: The unique identifier for the data connector.
+        per_page: The number of results per page (1-30, default 10).
+        starting_after: Cursor for pagination. Use the value from
+            `pages.next.starting_after` in a previous response.
+        success: Filter by success status. Use `true`, `false`, or omit for all.
+        error_type: Filter by error type.
+        start_ts: Unix timestamp for start of time range (default 1 hour ago).
+        end_ts: Unix timestamp for end of time range (default now).
+        include_bodies: Include request/response bodies in the response (default false).
+    """
+    _cursor = starting_after
+    while True:
+        _page = await list_data_connector_execution_results(
+            _client_config,
+            data_connector_id,
+            per_page,
+            _cursor,
+            success,
+            error_type,
+            start_ts,
+            end_ts,
+            include_bodies,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DataConnectorExecutionResult] = (
+            _page.data if isinstance(_page.data, list) else []
+        )
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+async def list_data_connector_execution_results_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    data_connector_id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    success: Literal["true", "false"] | str | None = None,
+    error_type: Literal[
+        "request_configuration_error",
+        "faraday_error",
+        "3rd_party_error",
+        "response_mapping_error",
+        "token_refresh_error",
+        "fin_action_response_formatting_error",
+        "fin_action_identity_verification_error",
+        "email_verification_error",
+        "non_fin_standalone_action_identity_verification_error",
+        "request_validation_error",
+        "client_side_action_error",
+    ]
+    | str
+    | None = None,
+    start_ts: int | None = None,
+    end_ts: int | None = None,
+    include_bodies: Literal["true", "false"] | str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[DataConnectorExecutionResultList, DataConnectorExecutionResult]]:
+    _cursor = starting_after
+    while True:
+        _page = await list_data_connector_execution_results(
+            _client_config,
+            data_connector_id,
+            per_page,
+            _cursor,
+            success,
+            error_type,
+            start_ts,
+            end_ts,
+            include_bodies,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DataConnectorExecutionResult] = (
+            _page.data if isinstance(_page.data, list) else []
+        )
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
+
+
+def list_data_connector_execution_results_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    data_connector_id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    success: Literal["true", "false"] | str | None = None,
+    error_type: Literal[
+        "request_configuration_error",
+        "faraday_error",
+        "3rd_party_error",
+        "response_mapping_error",
+        "token_refresh_error",
+        "fin_action_response_formatting_error",
+        "fin_action_identity_verification_error",
+        "email_verification_error",
+        "non_fin_standalone_action_identity_verification_error",
+        "request_validation_error",
+        "client_side_action_error",
+    ]
+    | str
+    | None = None,
+    start_ts: int | None = None,
+    end_ts: int | None = None,
+    include_bodies: Literal["true", "false"] | str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[DataConnectorExecutionResult]:
+    """Lists paginated execution results for a data connector. Results cover the last hour
+    by default; use `start_ts` and `end_ts` to set another time range, and
+    `include_bodies` to include request and response bodies. Use `starting_after` to
+    continue from a previous page.
+
+    Retrieve paginated execution logs for a specific data connector. Results from the
+    last hour are returned by default. Use `start_ts` and `end_ts` to customize the time
+    range. Request/response bodies are excluded by default. Use `include_bodies=true` to
+    include them.
+
+    Args:
+        data_connector_id: The unique identifier for the data connector.
+        per_page: The number of results per page (1-30, default 10).
+        starting_after: Cursor for pagination. Use the value from
+            `pages.next.starting_after` in a previous response.
+        success: Filter by success status. Use `true`, `false`, or omit for all.
+        error_type: Filter by error type.
+        start_ts: Unix timestamp for start of time range (default 1 hour ago).
+        end_ts: Unix timestamp for end of time range (default now).
+        include_bodies: Include request/response bodies in the response (default false).
+    """
+    _cursor = starting_after
+    while True:
+        _page = list_data_connector_execution_results_sync(
+            _client_config,
+            data_connector_id,
+            per_page,
+            _cursor,
+            success,
+            error_type,
+            start_ts,
+            end_ts,
+            include_bodies,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DataConnectorExecutionResult] = (
+            _page.data if isinstance(_page.data, list) else []
+        )
+        if not _items:
+            break
+        yield from _items
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+def list_data_connector_execution_results_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    data_connector_id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    success: Literal["true", "false"] | str | None = None,
+    error_type: Literal[
+        "request_configuration_error",
+        "faraday_error",
+        "3rd_party_error",
+        "response_mapping_error",
+        "token_refresh_error",
+        "fin_action_response_formatting_error",
+        "fin_action_identity_verification_error",
+        "email_verification_error",
+        "non_fin_standalone_action_identity_verification_error",
+        "request_validation_error",
+        "client_side_action_error",
+    ]
+    | str
+    | None = None,
+    start_ts: int | None = None,
+    end_ts: int | None = None,
+    include_bodies: Literal["true", "false"] | str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[DataConnectorExecutionResultList, DataConnectorExecutionResult]]:
+    _cursor = starting_after
+    while True:
+        _page = list_data_connector_execution_results_sync(
+            _client_config,
+            data_connector_id,
+            per_page,
+            _cursor,
+            success,
+            error_type,
+            start_ts,
+            end_ts,
+            include_bodies,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[DataConnectorExecutionResult] = (
+            _page.data if isinstance(_page.data, list) else []
+        )
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
 
 
 ShowDataConnectorExecutionResultError: TypeAlias = ApiError
@@ -418,6 +679,10 @@ __all__ = [
     "ListDataConnectorExecutionResultsError",
     "ShowDataConnectorExecutionResultError",
     "list_data_connector_execution_results",
+    "list_data_connector_execution_results_pages",
+    "list_data_connector_execution_results_pages_sync",
+    "list_data_connector_execution_results_paginated",
+    "list_data_connector_execution_results_paginated_sync",
     "list_data_connector_execution_results_raw",
     "list_data_connector_execution_results_raw_sync",
     "list_data_connector_execution_results_sync",

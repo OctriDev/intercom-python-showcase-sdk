@@ -153,6 +153,7 @@
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "query-serialization"
       ],
       "request": {
@@ -6107,6 +6108,7 @@
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "path-serialization",
         "query-serialization"
       ],
@@ -7777,6 +7779,7 @@
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "path-serialization",
         "query-serialization"
       ],
@@ -8484,6 +8487,7 @@
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "query-serialization"
       ],
       "request": {
@@ -8685,6 +8689,7 @@
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "query-serialization"
       ],
       "request": {
@@ -9469,6 +9474,7 @@
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "query-serialization"
       ],
       "request": {
@@ -10104,6 +10110,7 @@
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "query-serialization"
       ],
       "request": {
@@ -10640,6 +10647,7 @@
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "query-serialization"
       ],
       "request": {
@@ -10946,103 +10954,6 @@
     },
     {
       "id": "behavior-63",
-      "operationId": "listDynamicContents",
-      "kinds": [
-        "auth-application",
-        "error-response",
-        "header-serialization",
-        "json-response",
-        "pagination",
-        "query-serialization"
-      ],
-      "request": {
-        "method": "GET",
-        "pathTemplate": "/dynamic_contents",
-        "pathParameters": {},
-        "query": [
-          {
-            "name": "page",
-            "style": "form",
-            "explode": true,
-            "value": 1,
-            "serialized": "1"
-          },
-          {
-            "name": "per_page",
-            "style": "form",
-            "explode": true,
-            "value": 20,
-            "serialized": "20"
-          }
-        ],
-        "headers": {
-          "intercom-version": "2.17"
-        },
-        "bodyKind": null,
-        "contentType": null,
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      },
-      "expect": {
-        "method": "GET",
-        "path": "/dynamic_contents",
-        "query": "page=1&per_page=20",
-        "url": "https://behavior.test/dynamic_contents?page=1&per_page=20",
-        "headers": {
-          "intercom-version": "2.17"
-        },
-        "bodyText": null,
-        "multipartFields": null
-      },
-      "response": {
-        "kind": "json",
-        "status": 200,
-        "mediaType": "application/json",
-        "body": "{\"type\":\"list\",\"data\":[{\"type\":\"dynamic_content\",\"id\":\"123\",\"name\":\"Support phone number\",\"key\":\"support-phone-number\",\"content_type\":\"inline\",\"default_locale\":\"en\",\"variations\":[{\"type\":\"dynamic_content_variation\",\"id\":\"456\",\"locale\":\"en\",\"brand_id\":\"42\",\"text_content\":\"+1-555-0100\",\"json_blocks\":[{\"type\":\"paragraph\",\"text\":\"You can request a refund within 30 days of purchase.\"}],\"intentionally_empty\":false,\"created_at\":1663597223,\"updated_at\":1663597223}],\"created_at\":1663597223,\"updated_at\":1663597223}],\"total_count\":1,\"page\":1,\"per_page\":50,\"total_pages\":1}",
-        "value": {
-          "type": "list",
-          "data": [
-            {
-              "type": "dynamic_content",
-              "id": "123",
-              "name": "Support phone number",
-              "key": "support-phone-number",
-              "content_type": "inline",
-              "default_locale": "en",
-              "variations": [
-                {
-                  "type": "dynamic_content_variation",
-                  "id": "456",
-                  "locale": "en",
-                  "brand_id": "42",
-                  "text_content": "+1-555-0100",
-                  "json_blocks": [
-                    {
-                      "type": "paragraph",
-                      "text": "You can request a refund within 30 days of purchase."
-                    }
-                  ],
-                  "intentionally_empty": false,
-                  "created_at": 1663597223,
-                  "updated_at": 1663597223
-                }
-              ],
-              "created_at": 1663597223,
-              "updated_at": 1663597223
-            }
-          ],
-          "total_count": 1,
-          "page": 1,
-          "per_page": 50,
-          "total_pages": 1
-        }
-      }
-    },
-    {
-      "id": "behavior-64",
       "operationId": "getDynamicContent",
       "kinds": [
         "auth-application",
@@ -11116,7 +11027,7 @@
       }
     },
     {
-      "id": "behavior-65",
+      "id": "behavior-64",
       "operationId": "updateDynamicContent",
       "kinds": [
         "auth-application",
@@ -11205,7 +11116,7 @@
       }
     },
     {
-      "id": "behavior-66",
+      "id": "behavior-65",
       "operationId": "deleteDynamicContent",
       "kinds": [
         "auth-application",
@@ -11252,7 +11163,7 @@
       }
     },
     {
-      "id": "behavior-67",
+      "id": "behavior-66",
       "operationId": "detachTagFromConversation",
       "kinds": [
         "auth-application",
@@ -11314,13 +11225,14 @@
       }
     },
     {
-      "id": "behavior-68",
+      "id": "behavior-67",
       "operationId": "listConversations",
       "kinds": [
         "auth-application",
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "query-serialization"
       ],
       "request": {
@@ -11811,7 +11723,7 @@
       }
     },
     {
-      "id": "behavior-69",
+      "id": "behavior-68",
       "operationId": "retrieveConversation",
       "kinds": [
         "auth-application",
@@ -12390,7 +12302,7 @@
       }
     },
     {
-      "id": "behavior-70",
+      "id": "behavior-69",
       "operationId": "updateConversation",
       "kinds": [
         "auth-application",
@@ -12962,7 +12874,7 @@
       }
     },
     {
-      "id": "behavior-71",
+      "id": "behavior-70",
       "operationId": "deleteConversation",
       "kinds": [
         "auth-application",
@@ -13022,7 +12934,7 @@
       }
     },
     {
-      "id": "behavior-72",
+      "id": "behavior-71",
       "operationId": "searchConversations",
       "kinds": [
         "auth-application",
@@ -13517,7 +13429,7 @@
       }
     },
     {
-      "id": "behavior-73",
+      "id": "behavior-72",
       "operationId": "detachConversationsContact",
       "kinds": [
         "auth-application",
@@ -13577,13 +13489,14 @@
       }
     },
     {
-      "id": "behavior-74",
+      "id": "behavior-73",
       "operationId": "listSideConversations",
       "kinds": [
         "auth-application",
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "path-serialization",
         "query-serialization"
       ],
@@ -13742,7 +13655,7 @@
       }
     },
     {
-      "id": "behavior-75",
+      "id": "behavior-74",
       "operationId": "mergeConversation",
       "kinds": [
         "auth-application",
@@ -14296,7 +14209,7 @@
       }
     },
     {
-      "id": "behavior-76",
+      "id": "behavior-75",
       "operationId": "convertConversationToTicket",
       "kinds": [
         "auth-application",
@@ -14508,13 +14421,14 @@
       }
     },
     {
-      "id": "behavior-77",
+      "id": "behavior-76",
       "operationId": "listDeletedConversationIds",
       "kinds": [
         "auth-application",
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "query-serialization"
       ],
       "request": {
@@ -14593,7 +14507,7 @@
       }
     },
     {
-      "id": "behavior-78",
+      "id": "behavior-77",
       "operationId": "createCustomObjectInstances",
       "kinds": [
         "auth-application",
@@ -14662,13 +14576,14 @@
       }
     },
     {
-      "id": "behavior-79",
+      "id": "behavior-78",
       "operationId": "listCustomObjectInstances",
       "kinds": [
         "auth-application",
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "path-serialization",
         "query-serialization"
       ],
@@ -14770,7 +14685,7 @@
       }
     },
     {
-      "id": "behavior-80",
+      "id": "behavior-79",
       "operationId": "deleteCustomObjectInstancesById",
       "kinds": [
         "auth-application",
@@ -14830,7 +14745,7 @@
       }
     },
     {
-      "id": "behavior-81",
+      "id": "behavior-80",
       "operationId": "getCustomObjectInstancesById",
       "kinds": [
         "auth-application",
@@ -14890,7 +14805,179 @@
       }
     },
     {
+      "id": "behavior-81",
+      "operationId": "listDataAttributes",
+      "kinds": [
+        "auth-application",
+        "error-response",
+        "header-serialization",
+        "json-response",
+        "query-serialization"
+      ],
+      "request": {
+        "method": "GET",
+        "pathTemplate": "/data_attributes",
+        "pathParameters": {},
+        "query": [
+          {
+            "name": "model",
+            "style": "form",
+            "explode": true,
+            "value": "contact",
+            "serialized": "contact"
+          },
+          {
+            "name": "include_archived",
+            "style": "form",
+            "explode": true,
+            "value": false,
+            "serialized": "false"
+          }
+        ],
+        "headers": {
+          "intercom-version": "2.17"
+        },
+        "bodyKind": null,
+        "contentType": null,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "expect": {
+        "method": "GET",
+        "path": "/data_attributes",
+        "query": "model=contact&include_archived=false",
+        "url": "https://behavior.test/data_attributes?model=contact&include_archived=false",
+        "headers": {
+          "intercom-version": "2.17"
+        },
+        "bodyText": null,
+        "multipartFields": null
+      },
+      "response": {
+        "kind": "json",
+        "status": 200,
+        "mediaType": "application/json",
+        "body": "{\"type\":\"list\",\"data\":[{\"type\":\"data_attribute\",\"id\":12878,\"model\":\"contact\",\"name\":\"paid_subscriber\",\"full_name\":\"custom_attributes.paid_subscriber\",\"label\":\"Paid Subscriber\",\"description\":\"Whether the user is a paid subscriber.\",\"data_type\":\"boolean\",\"options\":[\"true\",\"false\"],\"api_writable\":true,\"messenger_writable\":false,\"ui_writable\":true,\"custom\":true,\"archived\":false,\"created_at\":1671028894,\"updated_at\":1671028894,\"admin_id\":\"5712945\"}]}",
+        "value": {
+          "type": "list",
+          "data": [
+            {
+              "type": "data_attribute",
+              "id": 12878,
+              "model": "contact",
+              "name": "paid_subscriber",
+              "full_name": "custom_attributes.paid_subscriber",
+              "label": "Paid Subscriber",
+              "description": "Whether the user is a paid subscriber.",
+              "data_type": "boolean",
+              "options": [
+                "true",
+                "false"
+              ],
+              "api_writable": true,
+              "messenger_writable": false,
+              "ui_writable": true,
+              "custom": true,
+              "archived": false,
+              "created_at": 1671028894,
+              "updated_at": 1671028894,
+              "admin_id": "5712945"
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "behavior-82",
+      "operationId": "listDataConnectors",
+      "kinds": [
+        "auth-application",
+        "error-response",
+        "header-serialization",
+        "json-response",
+        "pagination",
+        "query-serialization"
+      ],
+      "request": {
+        "method": "GET",
+        "pathTemplate": "/data_connectors",
+        "pathParameters": {},
+        "query": [
+          {
+            "name": "per_page",
+            "style": "form",
+            "explode": true,
+            "value": 20,
+            "serialized": "20"
+          },
+          {
+            "name": "starting_after",
+            "style": "form",
+            "explode": true,
+            "value": "starting_after",
+            "serialized": "starting_after"
+          }
+        ],
+        "headers": {
+          "intercom-version": "2.17"
+        },
+        "bodyKind": null,
+        "contentType": null,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "expect": {
+        "method": "GET",
+        "path": "/data_connectors",
+        "query": "per_page=20&starting_after=starting_after",
+        "url": "https://behavior.test/data_connectors?per_page=20&starting_after=starting_after",
+        "headers": {
+          "intercom-version": "2.17"
+        },
+        "bodyText": null,
+        "multipartFields": null
+      },
+      "response": {
+        "kind": "json",
+        "status": 200,
+        "mediaType": "application/json",
+        "body": "{\"type\":\"list\",\"data\":[{\"type\":\"data_connector\",\"id\":\"12345\",\"name\":\"Order Status Service\",\"description\":\"Fetches order status from external fulfillment API\",\"state\":\"live\",\"http_method\":\"post\",\"direct_fin_usage\":false,\"created_by_admin_id\":\"12345\",\"updated_by_admin_id\":\"12345\",\"created_at\":\"2025-11-15T09:30:00Z\",\"updated_at\":\"2026-01-20T14:22:15Z\",\"execution_results_url\":\"/data_connectors/12345/execution_results\"}],\"pages\":{\"type\":\"pages\",\"per_page\":20,\"next\":{\"starting_after\":\"WzE3MDc1OTQ3MTUuMCwxMjM0NV0=\"}}}",
+        "value": {
+          "type": "list",
+          "data": [
+            {
+              "type": "data_connector",
+              "id": "12345",
+              "name": "Order Status Service",
+              "description": "Fetches order status from external fulfillment API",
+              "state": "live",
+              "http_method": "post",
+              "direct_fin_usage": false,
+              "created_by_admin_id": "12345",
+              "updated_by_admin_id": "12345",
+              "created_at": "2025-11-15T09:30:00Z",
+              "updated_at": "2026-01-20T14:22:15Z",
+              "execution_results_url": "/data_connectors/12345/execution_results"
+            }
+          ],
+          "pages": {
+            "type": "pages",
+            "per_page": 20,
+            "next": {
+              "starting_after": "WzE3MDc1OTQ3MTUuMCwxMjM0NV0="
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "behavior-83",
       "operationId": "RetrieveDataConnector",
       "kinds": [
         "auth-application",
@@ -15016,7 +15103,7 @@
       }
     },
     {
-      "id": "behavior-83",
+      "id": "behavior-84",
       "operationId": "updateDataConnector",
       "kinds": [
         "auth-application",
@@ -15176,13 +15263,14 @@
       }
     },
     {
-      "id": "behavior-84",
+      "id": "behavior-85",
       "operationId": "listDataConnectorExecutionResults",
       "kinds": [
         "auth-application",
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "path-serialization",
         "query-serialization"
       ],
@@ -15304,13 +15392,14 @@
       }
     },
     {
-      "id": "behavior-85",
+      "id": "behavior-86",
       "operationId": "listDataConnectorVersions",
       "kinds": [
         "auth-application",
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "path-serialization",
         "query-serialization"
       ],
@@ -15456,7 +15545,7 @@
       }
     },
     {
-      "id": "behavior-86",
+      "id": "behavior-87",
       "operationId": "updateDataConnectorVersion",
       "kinds": [
         "auth-application",
@@ -15586,7 +15675,7 @@
       }
     },
     {
-      "id": "behavior-87",
+      "id": "behavior-88",
       "operationId": "createDataEvent",
       "kinds": [
         "auth-application",
@@ -15642,7 +15731,7 @@
       }
     },
     {
-      "id": "behavior-88",
+      "id": "behavior-89",
       "operationId": "listDataEvents",
       "kinds": [
         "auth-application",
@@ -15716,7 +15805,7 @@
       }
     },
     {
-      "id": "behavior-89",
+      "id": "behavior-90",
       "operationId": "createDataExport",
       "kinds": [
         "auth-application",
@@ -15770,7 +15859,7 @@
       }
     },
     {
-      "id": "behavior-90",
+      "id": "behavior-91",
       "operationId": "getDataExport",
       "kinds": [
         "auth-application",
@@ -15821,7 +15910,7 @@
       }
     },
     {
-      "id": "behavior-91",
+      "id": "behavior-92",
       "operationId": "downloadDataExport",
       "kinds": [
         "auth-application",
@@ -15867,7 +15956,7 @@
       }
     },
     {
-      "id": "behavior-92",
+      "id": "behavior-93",
       "operationId": "createMessage",
       "kinds": [
         "auth-application",
@@ -15946,7 +16035,7 @@
       }
     },
     {
-      "id": "behavior-93",
+      "id": "behavior-94",
       "operationId": "RetrieveWhatsAppMessageStatus",
       "kinds": [
         "auth-application",
@@ -16011,13 +16100,14 @@
       }
     },
     {
-      "id": "behavior-94",
+      "id": "behavior-95",
       "operationId": "getWhatsAppMessageStatus",
       "kinds": [
         "auth-application",
         "error-response",
         "header-serialization",
         "json-response",
+        "pagination",
         "query-serialization"
       ],
       "request": {
@@ -16102,7 +16192,7 @@
       }
     },
     {
-      "id": "behavior-95",
+      "id": "behavior-96",
       "operationId": "createPhoneSwitch",
       "kinds": [
         "auth-application",
@@ -16162,7 +16252,7 @@
       }
     },
     {
-      "id": "behavior-96",
+      "id": "behavior-97",
       "operationId": "showCallRecording",
       "kinds": [
         "auth-application",
@@ -16208,7 +16298,7 @@
       }
     },
     {
-      "id": "behavior-97",
+      "id": "behavior-98",
       "operationId": "showCallTranscript",
       "kinds": [
         "auth-application",
@@ -16255,7 +16345,7 @@
       }
     },
     {
-      "id": "behavior-98",
+      "id": "behavior-99",
       "operationId": "deleteTag",
       "kinds": [
         "auth-application",
@@ -16302,7 +16392,7 @@
       }
     },
     {
-      "id": "behavior-99",
+      "id": "behavior-100",
       "operationId": "updateTicketTypeAttribute",
       "kinds": [
         "auth-application",
@@ -16383,7 +16473,7 @@
       }
     },
     {
-      "id": "behavior-100",
+      "id": "behavior-101",
       "operationId": "createTicketType",
       "kinds": [
         "auth-application",
@@ -16484,7 +16574,7 @@
       }
     },
     {
-      "id": "behavior-101",
+      "id": "behavior-102",
       "operationId": "getTicketType",
       "kinds": [
         "auth-application",
@@ -16579,7 +16669,7 @@
       }
     },
     {
-      "id": "behavior-102",
+      "id": "behavior-103",
       "operationId": "updateTicketType",
       "kinds": [
         "auth-application",
@@ -16684,7 +16774,7 @@
       }
     },
     {
-      "id": "behavior-103",
+      "id": "behavior-104",
       "operationId": "updateVisitor",
       "kinds": [
         "auth-application",
@@ -16902,7 +16992,7 @@
       }
     },
     {
-      "id": "behavior-104",
+      "id": "behavior-105",
       "operationId": "retrieveVisitorWithUserId",
       "kinds": [
         "auth-application",
@@ -17117,7 +17207,7 @@
       }
     },
     {
-      "id": "behavior-105",
+      "id": "behavior-106",
       "operationId": "registerFinVoiceCall",
       "kinds": [
         "auth-application",
@@ -17183,7 +17273,7 @@
       }
     },
     {
-      "id": "behavior-106",
+      "id": "behavior-107",
       "operationId": "collectFinVoiceCallById",
       "kinds": [
         "auth-application",
@@ -17240,7 +17330,7 @@
       }
     },
     {
-      "id": "behavior-107",
+      "id": "behavior-108",
       "operationId": "collectFinVoiceCallByPhoneNumber",
       "kinds": [
         "auth-application",

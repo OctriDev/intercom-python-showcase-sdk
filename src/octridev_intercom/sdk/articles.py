@@ -22,6 +22,10 @@ from ..methods.articles import (
     detach_articles_tag_raw_sync,
     detach_articles_tag_sync,
     list_article_versions,
+    list_article_versions_pages,
+    list_article_versions_pages_sync,
+    list_article_versions_paginated,
+    list_article_versions_paginated_sync,
     list_article_versions_raw,
     list_article_versions_raw_sync,
     list_article_versions_sync,
@@ -88,6 +92,8 @@ class _ArticlesNamespace(SdkNamespace):
     attach_tag = attach_articles_tag_sync
     detach_tag = detach_articles_tag_sync
     list_versions = list_article_versions_sync
+    list_versions_paginated = list_article_versions_paginated_sync
+    list_versions_pages = list_article_versions_pages_sync
     retrieve_version = retrieve_article_version_sync
     search = search_articles_sync
 
@@ -124,6 +130,8 @@ class _AsyncArticlesNamespace(SdkNamespace):
     attach_tag = attach_articles_tag
     detach_tag = detach_articles_tag
     list_versions = list_article_versions
+    list_versions_paginated = list_article_versions_paginated
+    list_versions_pages = list_article_versions_pages
     retrieve_version = retrieve_article_version
     search = search_articles
 

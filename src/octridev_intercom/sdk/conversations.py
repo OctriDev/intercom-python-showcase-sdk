@@ -26,10 +26,18 @@ from ..methods.conversations import (
     detach_conversations_contact_raw_sync,
     detach_conversations_contact_sync,
     list_conversations,
+    list_conversations_pages,
+    list_conversations_pages_sync,
+    list_conversations_paginated,
+    list_conversations_paginated_sync,
     list_conversations_raw,
     list_conversations_raw_sync,
     list_conversations_sync,
     list_deleted_conversation_ids,
+    list_deleted_conversation_ids_pages,
+    list_deleted_conversation_ids_pages_sync,
+    list_deleted_conversation_ids_paginated,
+    list_deleted_conversation_ids_paginated_sync,
     list_deleted_conversation_ids_raw,
     list_deleted_conversation_ids_raw_sync,
     list_deleted_conversation_ids_sync,
@@ -42,6 +50,10 @@ from ..methods.conversations import (
     list_hitl_events_raw_sync,
     list_hitl_events_sync,
     list_side_conversations,
+    list_side_conversations_pages,
+    list_side_conversations_pages_sync,
+    list_side_conversations_paginated,
+    list_side_conversations_paginated_sync,
     list_side_conversations_raw,
     list_side_conversations_raw_sync,
     list_side_conversations_sync,
@@ -98,6 +110,8 @@ class _ConversationsNamespaceWithRawResponse(SdkNamespace):
 
 class _ConversationsNamespace(SdkNamespace):
     list = list_conversations_sync
+    list_paginated = list_conversations_paginated_sync
+    list_pages = list_conversations_pages_sync
     create = create_conversation_sync
     retrieve = retrieve_conversation_sync
     update = update_conversation_sync
@@ -110,10 +124,14 @@ class _ConversationsNamespace(SdkNamespace):
     list_handling_events = list_handling_events_sync
     list_hitl_events = list_hitl_events_sync
     list_side = list_side_conversations_sync
+    list_side_paginated = list_side_conversations_paginated_sync
+    list_side_pages = list_side_conversations_pages_sync
     redact = redact_conversation_sync
     merge = merge_conversation_sync
     convert_to_ticket = convert_conversation_to_ticket_sync
     list_deleted_ids = list_deleted_conversation_ids_sync
+    list_deleted_ids_paginated = list_deleted_conversation_ids_paginated_sync
+    list_deleted_ids_pages = list_deleted_conversation_ids_pages_sync
 
     def __init__(self, config: ClientConfig) -> None:
         super().__init__(config)
@@ -142,6 +160,8 @@ class _AsyncConversationsNamespaceWithRawResponse(SdkNamespace):
 
 class _AsyncConversationsNamespace(SdkNamespace):
     list = list_conversations
+    list_paginated = list_conversations_paginated
+    list_pages = list_conversations_pages
     create = create_conversation
     retrieve = retrieve_conversation
     update = update_conversation
@@ -154,10 +174,14 @@ class _AsyncConversationsNamespace(SdkNamespace):
     list_handling_events = list_handling_events
     list_hitl_events = list_hitl_events
     list_side = list_side_conversations
+    list_side_paginated = list_side_conversations_paginated
+    list_side_pages = list_side_conversations_pages
     redact = redact_conversation
     merge = merge_conversation
     convert_to_ticket = convert_conversation_to_ticket
     list_deleted_ids = list_deleted_conversation_ids
+    list_deleted_ids_paginated = list_deleted_conversation_ids_paginated
+    list_deleted_ids_pages = list_deleted_conversation_ids_pages
 
     def __init__(self, config: ClientConfig) -> None:
         super().__init__(config)

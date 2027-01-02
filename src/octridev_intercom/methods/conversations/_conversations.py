@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,19 +11,18 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
-    encode_path_segment,
+    SdkPage,
     omit_none,
     sdk_request,
     sdk_request_sync,
-    sdk_resource,
     serialize_headers,
     serialize_query,
 )
 from octridev_intercom.errors import SdkRawResponse
 from octridev_intercom.types import (
     ApiError,
-    Conversation,
     ConversationList,
+    ConversationListItem,
     CreateConversationRequestFrom,
     CreateConversationResponse,
     IntercomVersion,
@@ -109,12 +109,7 @@ async def list_conversations_raw(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, ConversationList), response.data
-        ),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, ConversationList))
 
 
 def list_conversations_sync(
@@ -191,12 +186,180 @@ def list_conversations_raw_sync(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, ConversationList), response.data
-        ),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, ConversationList))
+
+
+async def list_conversations_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    include_monitors: bool | None = None,
+    include_scorecards: bool | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[ConversationListItem]:
+    """Lists conversations with cursor-based pagination. Use `per_page` to set the page
+    size and `starting_after` to continue from a cursor; you can also request QA monitor
+    evaluations or scorecards for each conversation.
+
+    You can fetch a list of all conversations. You can optionally request the result
+    page size and the cursor to start after to fetch the result. {% admonition
+    type="warning" name="Pagination" %} You can use pagination to limit the number of
+    results returned. The default is `20` results per page. See the [pagination
+    section](https://developers.intercom.com/docs/build-an-integration/learn-more/rest-apis/pagination/#pagination-for-list-apis)
+    for more details on how to use the `starting_after` param. {% /admonition %}
+
+    Args:
+        per_page: How many results per page
+        starting_after: String used to get the next page of conversations.
+        include_monitors: If set to true, the response will include a `monitor_evaluations`
+            array on each conversation with any QA monitor results that flagged it.
+        include_scorecards: If set to true, the response will include a `scorecards` array
+            on each conversation with any QA scorecard results.
+    """
+    _cursor = starting_after
+    while True:
+        _page = await list_conversations(
+            _client_config,
+            per_page,
+            _cursor,
+            include_monitors,
+            include_scorecards,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ConversationListItem] = (
+            _page.conversations if isinstance(_page.conversations, list) else []
+        )
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+async def list_conversations_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    include_monitors: bool | None = None,
+    include_scorecards: bool | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[ConversationList, ConversationListItem]]:
+    _cursor = starting_after
+    while True:
+        _page = await list_conversations(
+            _client_config,
+            per_page,
+            _cursor,
+            include_monitors,
+            include_scorecards,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ConversationListItem] = (
+            _page.conversations if isinstance(_page.conversations, list) else []
+        )
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
+
+
+def list_conversations_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    include_monitors: bool | None = None,
+    include_scorecards: bool | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[ConversationListItem]:
+    """Lists conversations with cursor-based pagination. Use `per_page` to set the page
+    size and `starting_after` to continue from a cursor; you can also request QA monitor
+    evaluations or scorecards for each conversation.
+
+    You can fetch a list of all conversations. You can optionally request the result
+    page size and the cursor to start after to fetch the result. {% admonition
+    type="warning" name="Pagination" %} You can use pagination to limit the number of
+    results returned. The default is `20` results per page. See the [pagination
+    section](https://developers.intercom.com/docs/build-an-integration/learn-more/rest-apis/pagination/#pagination-for-list-apis)
+    for more details on how to use the `starting_after` param. {% /admonition %}
+
+    Args:
+        per_page: How many results per page
+        starting_after: String used to get the next page of conversations.
+        include_monitors: If set to true, the response will include a `monitor_evaluations`
+            array on each conversation with any QA monitor results that flagged it.
+        include_scorecards: If set to true, the response will include a `scorecards` array
+            on each conversation with any QA scorecard results.
+    """
+    _cursor = starting_after
+    while True:
+        _page = list_conversations_sync(
+            _client_config,
+            per_page,
+            _cursor,
+            include_monitors,
+            include_scorecards,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ConversationListItem] = (
+            _page.conversations if isinstance(_page.conversations, list) else []
+        )
+        if not _items:
+            break
+        yield from _items
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+def list_conversations_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    include_monitors: bool | None = None,
+    include_scorecards: bool | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[ConversationList, ConversationListItem]]:
+    _cursor = starting_after
+    while True:
+        _page = list_conversations_sync(
+            _client_config,
+            per_page,
+            _cursor,
+            include_monitors,
+            include_scorecards,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[ConversationListItem] = (
+            _page.conversations if isinstance(_page.conversations, list) else []
+        )
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
 
 
 CreateConversationError: TypeAlias = ApiError
@@ -388,197 +551,19 @@ def create_conversation_raw_sync(
     )
 
 
-RetrieveConversationError: TypeAlias = ApiError
-
-
-async def retrieve_conversation(
-    _client_config: ClientConfig | SdkNamespace,
-    conversation_id: int,
-    display_as: str | None = None,
-    include_translations: bool | None = None,
-    include_monitors: bool | None = None,
-    include_scorecards: bool | None = None,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> Conversation:
-    """Retrieves a conversation and its conversation parts. The response includes at most
-    the 500 most recent parts; use the optional query parameters to request plaintext,
-    translations, QA monitor evaluations, or scorecards.
-
-    You can fetch the details of a single conversation. This will return a single
-    Conversation model with all its conversation parts. {% admonition type="warning"
-    name="Hard limit of 500 parts" %} The maximum number of conversation parts that can
-    be returned via the API is 500. If you have more than that we will return the 500
-    most recent conversation parts. {% /admonition %} For AI agent conversation
-    metadata, please note that you need to have the agent enabled in your workspace,
-    which is a [paid
-    feature](https://www.intercom.com/help/en/articles/8205718-fin-resolutions#h_97f8c2e671).
-
-    Args:
-        conversation_id: The id of the conversation to target
-        display_as: Set to plaintext to retrieve conversation messages in plain text. This
-            affects both the body and subject fields. Inline links are rendered as `label
-            (url)`, preserving the link URL alongside the visible text.
-        include_translations: If set to true, conversation parts will be translated to the
-            detected language of the conversation.
-        include_monitors: If set to true, the response will include a `monitor_evaluations`
-            array with any QA monitor results that flagged this conversation.
-        include_scorecards: If set to true, the response will include a `scorecards` array
-            with any QA scorecard results for this conversation.
-    """
-
-    return (
-        await retrieve_conversation_raw(
-            _client_config,
-            conversation_id,
-            display_as,
-            include_translations,
-            include_monitors,
-            include_scorecards,
-            intercom_version,
-            request_options=request_options,
-        )
-    ).parse()
-
-
-async def retrieve_conversation_raw(
-    _client_config: ClientConfig | SdkNamespace,
-    conversation_id: int,
-    display_as: str | None = None,
-    include_translations: bool | None = None,
-    include_monitors: bool | None = None,
-    include_scorecards: bool | None = None,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[Conversation]:
-    """``retrieve_conversation`` before decoding; ``parse()`` on the result decodes it."""
-
-    _resp = await sdk_request(
-        "GET",
-        f"/conversations/{encode_path_segment(conversation_id, 'conversation_id')}",
-        params=serialize_query(
-            [
-                ("display_as", display_as, "form", True),
-                ("include_translations", include_translations, "form", True),
-                ("include_monitors", include_monitors, "form", True),
-                ("include_scorecards", include_scorecards, "form", True),
-            ]
-        ),
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        operation_id="retrieve_conversation",
-        errors={"401": ApiError, "403": ApiError, "404": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(read_response(response.data, Conversation), response.data),
-    )
-
-
-def retrieve_conversation_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    conversation_id: int,
-    display_as: str | None = None,
-    include_translations: bool | None = None,
-    include_monitors: bool | None = None,
-    include_scorecards: bool | None = None,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> Conversation:
-    """Retrieves a conversation and its conversation parts. The response includes at most
-    the 500 most recent parts; use the optional query parameters to request plaintext,
-    translations, QA monitor evaluations, or scorecards.
-
-    You can fetch the details of a single conversation. This will return a single
-    Conversation model with all its conversation parts. {% admonition type="warning"
-    name="Hard limit of 500 parts" %} The maximum number of conversation parts that can
-    be returned via the API is 500. If you have more than that we will return the 500
-    most recent conversation parts. {% /admonition %} For AI agent conversation
-    metadata, please note that you need to have the agent enabled in your workspace,
-    which is a [paid
-    feature](https://www.intercom.com/help/en/articles/8205718-fin-resolutions#h_97f8c2e671).
-
-    Args:
-        conversation_id: The id of the conversation to target
-        display_as: Set to plaintext to retrieve conversation messages in plain text. This
-            affects both the body and subject fields. Inline links are rendered as `label
-            (url)`, preserving the link URL alongside the visible text.
-        include_translations: If set to true, conversation parts will be translated to the
-            detected language of the conversation.
-        include_monitors: If set to true, the response will include a `monitor_evaluations`
-            array with any QA monitor results that flagged this conversation.
-        include_scorecards: If set to true, the response will include a `scorecards` array
-            with any QA scorecard results for this conversation.
-    """
-
-    return retrieve_conversation_raw_sync(
-        _client_config,
-        conversation_id,
-        display_as,
-        include_translations,
-        include_monitors,
-        include_scorecards,
-        intercom_version,
-        request_options=request_options,
-    ).parse()
-
-
-def retrieve_conversation_raw_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    conversation_id: int,
-    display_as: str | None = None,
-    include_translations: bool | None = None,
-    include_monitors: bool | None = None,
-    include_scorecards: bool | None = None,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[Conversation]:
-    """``retrieve_conversation_sync`` before decoding; ``parse()`` on the result decodes it."""
-
-    _resp = sdk_request_sync(
-        "GET",
-        f"/conversations/{encode_path_segment(conversation_id, 'conversation_id')}",
-        params=serialize_query(
-            [
-                ("display_as", display_as, "form", True),
-                ("include_translations", include_translations, "form", True),
-                ("include_monitors", include_monitors, "form", True),
-                ("include_scorecards", include_scorecards, "form", True),
-            ]
-        ),
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        operation_id="retrieve_conversation",
-        errors={"401": ApiError, "403": ApiError, "404": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(read_response(response.data, Conversation), response.data),
-    )
-
-
 __all__ = [
     "CreateConversationError",
     "ListConversationsError",
-    "RetrieveConversationError",
     "create_conversation",
     "create_conversation_raw",
     "create_conversation_raw_sync",
     "create_conversation_sync",
     "list_conversations",
+    "list_conversations_pages",
+    "list_conversations_pages_sync",
+    "list_conversations_paginated",
+    "list_conversations_paginated_sync",
     "list_conversations_raw",
     "list_conversations_raw_sync",
     "list_conversations_sync",
-    "retrieve_conversation",
-    "retrieve_conversation_raw",
-    "retrieve_conversation_raw_sync",
-    "retrieve_conversation_sync",
 ]

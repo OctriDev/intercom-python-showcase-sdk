@@ -10,6 +10,10 @@ from ..methods.messages import (
     create_message_raw_sync,
     create_message_sync,
     get_whats_app_message_status,
+    get_whats_app_message_status_pages,
+    get_whats_app_message_status_pages_sync,
+    get_whats_app_message_status_paginated,
+    get_whats_app_message_status_paginated_sync,
     get_whats_app_message_status_raw,
     get_whats_app_message_status_raw_sync,
     get_whats_app_message_status_sync,
@@ -30,6 +34,8 @@ class _MessagesNamespace(SdkNamespace):
     create = create_message_sync
     retrieve_whats_app_status = retrieve_whats_app_message_status_sync
     get_whats_app_status = get_whats_app_message_status_sync
+    get_whats_app_status_paginated = get_whats_app_message_status_paginated_sync
+    get_whats_app_status_pages = get_whats_app_message_status_pages_sync
 
     def __init__(self, config: ClientConfig) -> None:
         super().__init__(config)
@@ -46,6 +52,8 @@ class _AsyncMessagesNamespace(SdkNamespace):
     create = create_message
     retrieve_whats_app_status = retrieve_whats_app_message_status
     get_whats_app_status = get_whats_app_message_status
+    get_whats_app_status_paginated = get_whats_app_message_status_paginated
+    get_whats_app_status_pages = get_whats_app_message_status_pages
 
     def __init__(self, config: ClientConfig) -> None:
         super().__init__(config)

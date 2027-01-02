@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,6 +11,7 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     encode_path_segment,
     sdk_request,
     sdk_request_sync,
@@ -21,7 +23,6 @@ from octridev_intercom.errors import SdkRawResponse
 from octridev_intercom.types import (
     ApiError,
     CreateFolderFolder,
-    DeletedFolderObject,
     Folder,
     IntercomVersion,
     ListFoldersResponse,
@@ -160,6 +161,161 @@ def list_folders_raw_sync(
         config=_client_config,
     )
     return SdkRawResponse(_resp, lambda response: read_response(response.data, ListFoldersResponse))
+
+
+async def list_folders_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    parent_folder_id: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[Folder]:
+    """Lists folders used to organize content. Use `parent_folder_id` to list only the
+    direct children of a specific folder, and use `page` and `per_page` to paginate the
+    results.
+
+    You can fetch a list of all folders for organizing content by making a GET request
+    to `https://api.intercom.io/folders`.
+
+    Args:
+        page: The page number
+        per_page: Number of results per page
+        parent_folder_id: Filter folders by parent folder ID. Use this to list only direct
+            children of a specific folder.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_folders(
+            _client_config,
+            _page_number,
+            per_page,
+            parent_folder_id,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Folder] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+async def list_folders_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    parent_folder_id: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[ListFoldersResponse, Folder]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = await list_folders(
+            _client_config,
+            _page_number,
+            per_page,
+            parent_folder_id,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Folder] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
+
+
+def list_folders_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    parent_folder_id: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[Folder]:
+    """Lists folders used to organize content. Use `parent_folder_id` to list only the
+    direct children of a specific folder, and use `page` and `per_page` to paginate the
+    results.
+
+    You can fetch a list of all folders for organizing content by making a GET request
+    to `https://api.intercom.io/folders`.
+
+    Args:
+        page: The page number
+        per_page: Number of results per page
+        parent_folder_id: Filter folders by parent folder ID. Use this to list only direct
+            children of a specific folder.
+    """
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_folders_sync(
+            _client_config,
+            _page_number,
+            per_page,
+            parent_folder_id,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Folder] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        yield from _items
+        _total = getattr(_page.pages, "total_pages", None)
+        if isinstance(_total, int) and _page_number >= _total:
+            break
+        _page_number += 1
+
+
+def list_folders_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    page: int | None = None,
+    per_page: int | None = None,
+    parent_folder_id: int | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[ListFoldersResponse, Folder]]:
+    _page_number: int = page if isinstance(page, int) else 1
+    while True:
+        _page = list_folders_sync(
+            _client_config,
+            _page_number,
+            per_page,
+            parent_folder_id,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[Folder] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _total = getattr(_page.pages, "total_pages", None)
+        _next = _page_number + 1
+        _has_more = (
+            isinstance(_next, int)
+            and _next != _page_number
+            and (not isinstance(_total, int) or _next <= _total)
+        )
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or not isinstance(_next, int):
+            break
+        _page_number = _next
 
 
 CreateFolderError: TypeAlias = ApiError
@@ -461,112 +617,8 @@ def update_folder_raw_sync(
     )
 
 
-DeleteFolderError: TypeAlias = ApiError
-
-
-async def delete_folder(
-    _client_config: ClientConfig | SdkNamespace,
-    id: int,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> DeletedFolderObject:
-    """Deletes a folder that contains no content. Use the folder's unique `id` to identify
-    the folder to remove. The response confirms whether deletion succeeded.
-
-    You can delete a folder (if it contains no content) by making a DELETE request to
-    `https://api.intercom.io/folders/<id>`.
-
-    Args:
-        id: The unique identifier for the folder
-    """
-
-    return (
-        await delete_folder_raw(
-            _client_config, id, intercom_version, request_options=request_options
-        )
-    ).parse()
-
-
-async def delete_folder_raw(
-    _client_config: ClientConfig | SdkNamespace,
-    id: int,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[DeletedFolderObject]:
-    """``delete_folder`` before decoding; ``parse()`` on the result decodes it."""
-
-    _resp = await sdk_request(
-        "DELETE",
-        f"/folders/{encode_path_segment(id, 'id')}",
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        operation_id="delete_folder",
-        errors={"401": ApiError, "404": ApiError, "422": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DeletedFolderObject), response.data
-        ),
-    )
-
-
-def delete_folder_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    id: int,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> DeletedFolderObject:
-    """Deletes a folder that contains no content. Use the folder's unique `id` to identify
-    the folder to remove. The response confirms whether deletion succeeded.
-
-    You can delete a folder (if it contains no content) by making a DELETE request to
-    `https://api.intercom.io/folders/<id>`.
-
-    Args:
-        id: The unique identifier for the folder
-    """
-
-    return delete_folder_raw_sync(
-        _client_config, id, intercom_version, request_options=request_options
-    ).parse()
-
-
-def delete_folder_raw_sync(
-    _client_config: ClientConfig | SdkNamespace,
-    id: int,
-    intercom_version: IntercomVersion | None = None,
-    *,
-    request_options: RequestOptions | None = None,
-) -> SdkRawResponse[DeletedFolderObject]:
-    """``delete_folder_sync`` before decoding; ``parse()`` on the result decodes it."""
-
-    _resp = sdk_request_sync(
-        "DELETE",
-        f"/folders/{encode_path_segment(id, 'id')}",
-        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
-        operation_id="delete_folder",
-        errors={"401": ApiError, "404": ApiError, "422": ApiError},
-        response_decoder="json",
-        request_options=request_options,
-        config=_client_config,
-    )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, DeletedFolderObject), response.data
-        ),
-    )
-
-
 __all__ = [
     "CreateFolderError",
-    "DeleteFolderError",
     "ListFoldersError",
     "RetrieveFolderError",
     "UpdateFolderError",
@@ -574,11 +626,11 @@ __all__ = [
     "create_folder_raw",
     "create_folder_raw_sync",
     "create_folder_sync",
-    "delete_folder",
-    "delete_folder_raw",
-    "delete_folder_raw_sync",
-    "delete_folder_sync",
     "list_folders",
+    "list_folders_pages",
+    "list_folders_pages_sync",
+    "list_folders_paginated",
+    "list_folders_paginated_sync",
     "list_folders_raw",
     "list_folders_raw_sync",
     "list_folders_sync",

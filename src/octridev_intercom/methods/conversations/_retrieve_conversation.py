@@ -28,6 +28,183 @@ from octridev_intercom.types import (
 )
 from octridev_intercom.wire import to_wire
 
+RetrieveConversationError: TypeAlias = ApiError
+
+
+async def retrieve_conversation(
+    _client_config: ClientConfig | SdkNamespace,
+    conversation_id: int,
+    display_as: str | None = None,
+    include_translations: bool | None = None,
+    include_monitors: bool | None = None,
+    include_scorecards: bool | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Conversation:
+    """Retrieves a conversation and its conversation parts. The response includes at most
+    the 500 most recent parts; use the optional query parameters to request plaintext,
+    translations, QA monitor evaluations, or scorecards.
+
+    You can fetch the details of a single conversation. This will return a single
+    Conversation model with all its conversation parts. {% admonition type="warning"
+    name="Hard limit of 500 parts" %} The maximum number of conversation parts that can
+    be returned via the API is 500. If you have more than that we will return the 500
+    most recent conversation parts. {% /admonition %} For AI agent conversation
+    metadata, please note that you need to have the agent enabled in your workspace,
+    which is a [paid
+    feature](https://www.intercom.com/help/en/articles/8205718-fin-resolutions#h_97f8c2e671).
+
+    Args:
+        conversation_id: The id of the conversation to target
+        display_as: Set to plaintext to retrieve conversation messages in plain text. This
+            affects both the body and subject fields. Inline links are rendered as `label
+            (url)`, preserving the link URL alongside the visible text.
+        include_translations: If set to true, conversation parts will be translated to the
+            detected language of the conversation.
+        include_monitors: If set to true, the response will include a `monitor_evaluations`
+            array with any QA monitor results that flagged this conversation.
+        include_scorecards: If set to true, the response will include a `scorecards` array
+            with any QA scorecard results for this conversation.
+    """
+
+    return (
+        await retrieve_conversation_raw(
+            _client_config,
+            conversation_id,
+            display_as,
+            include_translations,
+            include_monitors,
+            include_scorecards,
+            intercom_version,
+            request_options=request_options,
+        )
+    ).parse()
+
+
+async def retrieve_conversation_raw(
+    _client_config: ClientConfig | SdkNamespace,
+    conversation_id: int,
+    display_as: str | None = None,
+    include_translations: bool | None = None,
+    include_monitors: bool | None = None,
+    include_scorecards: bool | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> SdkRawResponse[Conversation]:
+    """``retrieve_conversation`` before decoding; ``parse()`` on the result decodes it."""
+
+    _resp = await sdk_request(
+        "GET",
+        f"/conversations/{encode_path_segment(conversation_id, 'conversation_id')}",
+        params=serialize_query(
+            [
+                ("display_as", display_as, "form", True),
+                ("include_translations", include_translations, "form", True),
+                ("include_monitors", include_monitors, "form", True),
+                ("include_scorecards", include_scorecards, "form", True),
+            ]
+        ),
+        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
+        operation_id="retrieve_conversation",
+        errors={"401": ApiError, "403": ApiError, "404": ApiError},
+        response_decoder="json",
+        request_options=request_options,
+        config=_client_config,
+    )
+    return SdkRawResponse(
+        _resp,
+        lambda response: sdk_resource(read_response(response.data, Conversation), response.data),
+    )
+
+
+def retrieve_conversation_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    conversation_id: int,
+    display_as: str | None = None,
+    include_translations: bool | None = None,
+    include_monitors: bool | None = None,
+    include_scorecards: bool | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Conversation:
+    """Retrieves a conversation and its conversation parts. The response includes at most
+    the 500 most recent parts; use the optional query parameters to request plaintext,
+    translations, QA monitor evaluations, or scorecards.
+
+    You can fetch the details of a single conversation. This will return a single
+    Conversation model with all its conversation parts. {% admonition type="warning"
+    name="Hard limit of 500 parts" %} The maximum number of conversation parts that can
+    be returned via the API is 500. If you have more than that we will return the 500
+    most recent conversation parts. {% /admonition %} For AI agent conversation
+    metadata, please note that you need to have the agent enabled in your workspace,
+    which is a [paid
+    feature](https://www.intercom.com/help/en/articles/8205718-fin-resolutions#h_97f8c2e671).
+
+    Args:
+        conversation_id: The id of the conversation to target
+        display_as: Set to plaintext to retrieve conversation messages in plain text. This
+            affects both the body and subject fields. Inline links are rendered as `label
+            (url)`, preserving the link URL alongside the visible text.
+        include_translations: If set to true, conversation parts will be translated to the
+            detected language of the conversation.
+        include_monitors: If set to true, the response will include a `monitor_evaluations`
+            array with any QA monitor results that flagged this conversation.
+        include_scorecards: If set to true, the response will include a `scorecards` array
+            with any QA scorecard results for this conversation.
+    """
+
+    return retrieve_conversation_raw_sync(
+        _client_config,
+        conversation_id,
+        display_as,
+        include_translations,
+        include_monitors,
+        include_scorecards,
+        intercom_version,
+        request_options=request_options,
+    ).parse()
+
+
+def retrieve_conversation_raw_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    conversation_id: int,
+    display_as: str | None = None,
+    include_translations: bool | None = None,
+    include_monitors: bool | None = None,
+    include_scorecards: bool | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> SdkRawResponse[Conversation]:
+    """``retrieve_conversation_sync`` before decoding; ``parse()`` on the result decodes it."""
+
+    _resp = sdk_request_sync(
+        "GET",
+        f"/conversations/{encode_path_segment(conversation_id, 'conversation_id')}",
+        params=serialize_query(
+            [
+                ("display_as", display_as, "form", True),
+                ("include_translations", include_translations, "form", True),
+                ("include_monitors", include_monitors, "form", True),
+                ("include_scorecards", include_scorecards, "form", True),
+            ]
+        ),
+        extra_headers=serialize_headers({"Intercom-Version": intercom_version}),
+        operation_id="retrieve_conversation",
+        errors={"401": ApiError, "403": ApiError, "404": ApiError},
+        response_decoder="json",
+        request_options=request_options,
+        config=_client_config,
+    )
+    return SdkRawResponse(
+        _resp,
+        lambda response: sdk_resource(read_response(response.data, Conversation), response.data),
+    )
+
+
 UpdateConversationError: TypeAlias = ApiError
 
 
@@ -384,11 +561,16 @@ def delete_conversation_raw_sync(
 
 __all__ = [
     "DeleteConversationError",
+    "RetrieveConversationError",
     "UpdateConversationError",
     "delete_conversation",
     "delete_conversation_raw",
     "delete_conversation_raw_sync",
     "delete_conversation_sync",
+    "retrieve_conversation",
+    "retrieve_conversation_raw",
+    "retrieve_conversation_raw_sync",
+    "retrieve_conversation_sync",
     "update_conversation",
     "update_conversation_raw",
     "update_conversation_raw_sync",

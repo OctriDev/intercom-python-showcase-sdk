@@ -264,7 +264,7 @@ class ArticleVersion(BaseModel, SdkResource):
     """
 
 
-class ArticleVersionList(BaseModel, SdkResource):
+class ArticleVersionList(BaseModel):
     """A paginated list of versions of an article."""
 
     type: Literal["list"] | str | None = None

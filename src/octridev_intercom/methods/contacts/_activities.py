@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,14 +11,14 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     sdk_request,
     sdk_request_sync,
-    sdk_resource,
     serialize_headers,
     serialize_query,
 )
 from octridev_intercom.errors import SdkRawResponse
-from octridev_intercom.types import ApiError, ContactActivityList, IntercomVersion
+from octridev_intercom.types import ApiError, ContactActivity, ContactActivityList, IntercomVersion
 from octridev_intercom.validation import validate_range
 
 ListContactActivitiesError: TypeAlias = ApiError
@@ -88,12 +89,7 @@ async def list_contact_activities_raw(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, ContactActivityList), response.data
-        ),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, ContactActivityList))
 
 
 def list_contact_activities_sync(
@@ -155,17 +151,149 @@ def list_contact_activities_raw_sync(
         request_options=request_options,
         config=_client_config,
     )
-    return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, ContactActivityList), response.data
-        ),
-    )
+    return SdkRawResponse(_resp, lambda response: read_response(response.data, ContactActivityList))
+
+
+async def list_contact_activities_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[ContactActivity]:
+    """Lists contact activity events for the workspace, including contact creation, role
+    updates, merges, and deletions. Results are ordered from oldest to newest. Use
+    `starting_after` to continue from a previous page and `per_page` to control the page
+    size, from 1 to 150.
+
+    You can fetch a list of contact activity events for your workspace, such as when
+    contacts are created, role updated, merged, or deleted. Events are returned oldest
+    first. {% admonition type="warning" name="Pagination" %} You can use pagination to
+    limit the number of results returned. The default is `50` results per page, with a
+    maximum of `150`. See the [pagination
+    section](https://developers.intercom.com/docs/build-an-integration/learn-more/rest-apis/pagination/#pagination-for-list-apis)
+    for more details on how to use the `starting_after` param. {% /admonition %}
+
+    Args:
+        per_page: The number of results to return per page. Defaults to 50, minimum 1,
+            maximum 150.
+        starting_after: The cursor value from `pages.next.starting_after` in a previous
+            response. Used to paginate through results.
+    """
+    _cursor = starting_after
+    while True:
+        _page = await list_contact_activities(
+            _client_config, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[ContactActivity] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+async def list_contact_activities_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[ContactActivityList, ContactActivity]]:
+    _cursor = starting_after
+    while True:
+        _page = await list_contact_activities(
+            _client_config, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[ContactActivity] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
+
+
+def list_contact_activities_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[ContactActivity]:
+    """Lists contact activity events for the workspace, including contact creation, role
+    updates, merges, and deletions. Results are ordered from oldest to newest. Use
+    `starting_after` to continue from a previous page and `per_page` to control the page
+    size, from 1 to 150.
+
+    You can fetch a list of contact activity events for your workspace, such as when
+    contacts are created, role updated, merged, or deleted. Events are returned oldest
+    first. {% admonition type="warning" name="Pagination" %} You can use pagination to
+    limit the number of results returned. The default is `50` results per page, with a
+    maximum of `150`. See the [pagination
+    section](https://developers.intercom.com/docs/build-an-integration/learn-more/rest-apis/pagination/#pagination-for-list-apis)
+    for more details on how to use the `starting_after` param. {% /admonition %}
+
+    Args:
+        per_page: The number of results to return per page. Defaults to 50, minimum 1,
+            maximum 150.
+        starting_after: The cursor value from `pages.next.starting_after` in a previous
+            response. Used to paginate through results.
+    """
+    _cursor = starting_after
+    while True:
+        _page = list_contact_activities_sync(
+            _client_config, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[ContactActivity] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        yield from _items
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+def list_contact_activities_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[ContactActivityList, ContactActivity]]:
+    _cursor = starting_after
+    while True:
+        _page = list_contact_activities_sync(
+            _client_config, per_page, _cursor, intercom_version, request_options=request_options
+        )
+        _items: list[ContactActivity] = _page.data if isinstance(_page.data, list) else []
+        if not _items:
+            break
+        _next = getattr(getattr(_page.pages, "next", None), "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
 
 
 __all__ = [
     "ListContactActivitiesError",
     "list_contact_activities",
+    "list_contact_activities_pages",
+    "list_contact_activities_pages_sync",
+    "list_contact_activities_paginated",
+    "list_contact_activities_paginated_sync",
     "list_contact_activities_raw",
     "list_contact_activities_raw_sync",
     "list_contact_activities_sync",

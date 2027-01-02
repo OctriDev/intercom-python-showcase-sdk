@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from typing import Literal, TypeAlias
 
 from octridev_intercom._responses import read_response
@@ -10,6 +11,7 @@ from octridev_intercom.client import (
     ClientConfig,
     RequestOptions,
     SdkNamespace,
+    SdkPage,
     omit_none,
     sdk_request,
     sdk_request_sync,
@@ -26,6 +28,7 @@ from octridev_intercom.types import (
     Recipient,
     WhatsappMessageStatus,
     WhatsappMessageStatusList,
+    WhatsappMessageStatusListEventsItem,
 )
 from octridev_intercom.validation import validate_range
 from octridev_intercom.wire import to_wire
@@ -447,10 +450,7 @@ async def get_whats_app_message_status_raw(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, WhatsappMessageStatusList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, WhatsappMessageStatusList)
     )
 
 
@@ -523,11 +523,163 @@ def get_whats_app_message_status_raw_sync(
         config=_client_config,
     )
     return SdkRawResponse(
-        _resp,
-        lambda response: sdk_resource(
-            read_response(response.data, WhatsappMessageStatusList), response.data
-        ),
+        _resp, lambda response: read_response(response.data, WhatsappMessageStatusList)
     )
+
+
+async def get_whats_app_message_status_paginated(
+    _client_config: ClientConfig | SdkNamespace,
+    ruleset_id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[WhatsappMessageStatusListEventsItem]:
+    """Lists paginated status events for WhatsApp messages sent from the Outbound module.
+    Use `ruleset_id` to select the messages and `starting_after` to continue from a
+    pagination cursor.
+
+    Retrieves statuses of messages sent from the Outbound module. Currently, this API
+    only supports WhatsApp messages. This endpoint returns paginated status events for
+    WhatsApp messages sent via the Outbound module, providing information about delivery
+    state and related message details.
+
+    Args:
+        ruleset_id: The unique identifier for the set of messages to check status for
+        per_page: Number of results per page (default 50, max 100)
+        starting_after: Cursor for pagination, used to fetch the next page of results
+    """
+    _cursor = starting_after
+    while True:
+        _page = await get_whats_app_message_status(
+            _client_config,
+            ruleset_id,
+            per_page,
+            _cursor,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[WhatsappMessageStatusListEventsItem] = (
+            _page.events if isinstance(_page.events, list) else []
+        )
+        if not _items:
+            break
+        for item in _items:
+            yield item
+        _next = getattr(_page.pages.next, "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+async def get_whats_app_message_status_pages(
+    _client_config: ClientConfig | SdkNamespace,
+    ruleset_id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> AsyncIterator[SdkPage[WhatsappMessageStatusList, WhatsappMessageStatusListEventsItem]]:
+    _cursor = starting_after
+    while True:
+        _page = await get_whats_app_message_status(
+            _client_config,
+            ruleset_id,
+            per_page,
+            _cursor,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[WhatsappMessageStatusListEventsItem] = (
+            _page.events if isinstance(_page.events, list) else []
+        )
+        if not _items:
+            break
+        _next = getattr(_page.pages.next, "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
+
+
+def get_whats_app_message_status_paginated_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    ruleset_id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[WhatsappMessageStatusListEventsItem]:
+    """Lists paginated status events for WhatsApp messages sent from the Outbound module.
+    Use `ruleset_id` to select the messages and `starting_after` to continue from a
+    pagination cursor.
+
+    Retrieves statuses of messages sent from the Outbound module. Currently, this API
+    only supports WhatsApp messages. This endpoint returns paginated status events for
+    WhatsApp messages sent via the Outbound module, providing information about delivery
+    state and related message details.
+
+    Args:
+        ruleset_id: The unique identifier for the set of messages to check status for
+        per_page: Number of results per page (default 50, max 100)
+        starting_after: Cursor for pagination, used to fetch the next page of results
+    """
+    _cursor = starting_after
+    while True:
+        _page = get_whats_app_message_status_sync(
+            _client_config,
+            ruleset_id,
+            per_page,
+            _cursor,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[WhatsappMessageStatusListEventsItem] = (
+            _page.events if isinstance(_page.events, list) else []
+        )
+        if not _items:
+            break
+        yield from _items
+        _next = getattr(_page.pages.next, "starting_after", None)
+        if not _next:
+            break
+        _cursor = _next
+
+
+def get_whats_app_message_status_pages_sync(
+    _client_config: ClientConfig | SdkNamespace,
+    ruleset_id: str,
+    per_page: int | None = None,
+    starting_after: str | None = None,
+    intercom_version: IntercomVersion | None = None,
+    *,
+    request_options: RequestOptions | None = None,
+) -> Iterator[SdkPage[WhatsappMessageStatusList, WhatsappMessageStatusListEventsItem]]:
+    _cursor = starting_after
+    while True:
+        _page = get_whats_app_message_status_sync(
+            _client_config,
+            ruleset_id,
+            per_page,
+            _cursor,
+            intercom_version,
+            request_options=request_options,
+        )
+        _items: list[WhatsappMessageStatusListEventsItem] = (
+            _page.events if isinstance(_page.events, list) else []
+        )
+        if not _items:
+            break
+        _next = getattr(_page.pages.next, "starting_after", None)
+        _has_more = bool(_next) and _next != _cursor
+        yield SdkPage(data=_page, items=_items, has_more=_has_more)
+        if not _has_more or _next is None:
+            break
+        _cursor = _next
 
 
 __all__ = [
@@ -539,6 +691,10 @@ __all__ = [
     "create_message_raw_sync",
     "create_message_sync",
     "get_whats_app_message_status",
+    "get_whats_app_message_status_pages",
+    "get_whats_app_message_status_pages_sync",
+    "get_whats_app_message_status_paginated",
+    "get_whats_app_message_status_paginated_sync",
     "get_whats_app_message_status_raw",
     "get_whats_app_message_status_raw_sync",
     "get_whats_app_message_status_sync",
